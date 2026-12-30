@@ -1,0 +1,57 @@
+name: Publish 0.1.2
+on:
+  push:
+    branches: [publish-crate-0.1.2]
+    paths: ['.github/workflows/publish-012.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: crates-io
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 462fa6e1a977b28891b56252b61346c31289d16e
+          persist-credentials: false
+      - run: bash scripts/prepare-crate.sh "$RUNNER_TEMP/crate"
+      - run: cargo test --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --all-features
+      - run: cargo publish --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 462fa6e1a977b28891b56252b61346c31289d16e
+          persist-credentials: false
+      - run: cargo build --locked --release
+      - shell: bash
+        run: |
+          set -eu
+          mkdir CF-MCP
+          cp -r examples/vscode/. CF-MCP/
+          cp tests/fixtures/Module.epf LICENSE SECURITY.md docs/*.txt target/release/cf-unwrapper-mcp.exe CF-MCP/
+          ./CF-MCP/cf-unwrapper-mcp.exe analyze CF-MCP/Module.epf --exports
+          (cd CF-MCP && sha256sum cf-unwrapper-mcp.exe Module.epf Test-Ollama.ps1 continue-ollama.yaml .vscode/mcp.json > SHA256SUMS.txt)
+          7z a cf-unwrapper-mcp-0.1.2-vscode-win64.zip CF-MCP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: cf-unwrapper-mcp-0.1.2-vscode-win64.zip
+  release:
+    needs: [publish, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - run: |
+          sha256sum *.zip > SHA256SUMS
+          gh release create v0.1.2 --target 462fa6e1a977b28891b56252b61346c31289d16e --repo "$GITHUB_REPOSITORY" --title "0.1.2 · Анализ BSL и пакетная обработка 1С" --notes "Русская справка и команды CLI. Анализ методов и форм, обработка каталогов и ZIP, отчёты JSONL, инструмент analyze_bsl и выбор метода для Ollama. Распакуйте CF-MCP и откройте START.md. Для расширенной диагностики bsl-analyzer-app устанавливается отдельно." *.zip SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
