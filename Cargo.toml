@@ -2,11 +2,12 @@
 name = "cf-unwrapper-mcp"
 version = "0.1.0"
 edition = "2021"
-description = "Local stdio MCP server for 1C containers, Designer XML and BSL"
+description = "Local MCP server for unpacking and rebuilding 1C CF, CFE and EPF files, inspecting Designer XML and editing BSL over stdio"
 license = "MIT"
 repository = "https://github.com/JohanSWE24/cf-unwrapper-mcp"
-keywords = ["1c","mcp","cf","epf","unwrapper"]
-categories = ["command-line-utilities","development-tools"]
+documentation = "https://github.com/JohanSWE24/cf-unwrapper-mcp/blob/main/docs/tools.md"
+keywords = ["1c", "mcp", "bsl", "epf", "designer-xml"]
+categories = ["command-line-utilities", "development-tools"]
 readme = "README.md"
 
 [dependencies]

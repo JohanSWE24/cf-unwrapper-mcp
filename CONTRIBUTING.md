@@ -13,21 +13,12 @@ The CF and CFE XML test fixtures come from RunetX/cf-unwrapper (MIT in tests/fix
 
 ## Publication
 
-Create a new empty repository on GitHub if needed. From the project root run the following, skipping initialization if already committed.
-
-```sh
-git init -b main
-git add .
-git commit -m "Initial cf-unwrapper-mcp preview"
-git remote add origin https://github.com/JohanSWE24/cf-unwrapper-mcp.git
-git push -u origin main
-```
-
 Use Linux and Bash for registry packaging. The upstream crate is a pinned Git dependency. The script prepares a separate tree, includes the MIT engine source and notices, and verifies the package. Run from a clean checkout.
 
 ```sh
 stage=$(mktemp -d)/crate
 bash scripts/prepare-crate.sh "$stage"
+cargo test --manifest-path "$stage/Cargo.toml" --all-features
 cargo publish --manifest-path "$stage/Cargo.toml" --dry-run --allow-dirty
 ```
 

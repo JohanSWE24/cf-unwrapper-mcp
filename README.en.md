@@ -12,15 +12,18 @@ Extract the archive anywhere and open the `CF-MCP` folder in VS Code. It include
 
 ## Installation for other clients
 
-Extract the Windows archive to C:\Tools\cf-unwrapper-mcp or build with Git, stable Rust and a C toolchain for the engine's static zlib dependency.
+Use stable Rust and a C toolchain for static zlib. Choose one installation source. Until the first registry release is available, install from GitHub.
 
 ```sh
-cargo install --path . --locked
-cf-unwrapper-mcp --version
-# Once published
+# GitHub
 cargo install --git https://github.com/JohanSWE24/cf-unwrapper-mcp --locked
-cargo install cf-unwrapper-mcp --locked
+# crates.io once 0.1.0 is published
+cargo install cf-unwrapper-mcp --version 0.1.0 --locked
+# Local checkout
+cargo install --path . --locked
 ```
+
+Check the installation with `cf-unwrapper-mcp --version`.
 
 Merge the sample for [Claude Desktop](examples/mcp_config_examples/claude_desktop.json), [Cursor](examples/mcp_config_examples/cursor.json), [VS Code](examples/mcp_config_examples/vscode.json) or [Continue](examples/mcp_config_examples/continue.yaml) into your local client settings. Set the absolute executable path and restart the client. A stand-alone process waits for input on stdin.
 

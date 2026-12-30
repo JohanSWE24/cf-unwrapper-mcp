@@ -19,21 +19,18 @@
 
 ## Установка для других клиентов
 
-Распакуйте готовый Windows-архив в `C:\Tools\cf-unwrapper-mcp`. Проверьте запуск в PowerShell.
-
-```powershell
-& "C:\Tools\cf-unwrapper-mcp\cf-unwrapper-mcp.exe" --version
-```
-
-Для сборки из исходников нужны Git, актуальный Rust stable и компилятор C для статической zlib из зависимостей ядра. В Windows подойдёт Visual Studio Build Tools с рабочей нагрузкой C++. Из корня проекта выполните одну из команд установки.
+Для установки через Cargo нужны актуальный Rust stable и компилятор C для статической zlib. В Windows подойдёт Visual Studio Build Tools с рабочей нагрузкой C++. Выберите один источник установки. До появления версии в реестре используйте GitHub.
 
 ```sh
-cargo install --path . --locked
-# После публикации на GitHub
+# GitHub
 cargo install --git https://github.com/JohanSWE24/cf-unwrapper-mcp --locked
-# После выхода на crates.io
-cargo install cf-unwrapper-mcp --locked
+# crates.io после публикации версии 0.1.0
+cargo install cf-unwrapper-mcp --version 0.1.0 --locked
+# Из локального репозитория
+cargo install --path . --locked
 ```
+
+Проверьте установку командой `cf-unwrapper-mcp --version`.
 
 ## Подключение
 
