@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Инструменты](docs/tools.md) · [Пример](examples/basic_usage.md) · [Архитектура](docs/architecture.md)
 
-[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp)](https://crates.io/crates/cf-unwrapper-mcp)
+[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp.svg)](https://crates.io/crates/cf-unwrapper-mcp)
 [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions)
 ![Stars](https://img.shields.io/github/stars/JohanSWE24/cf-unwrapper-mcp)
