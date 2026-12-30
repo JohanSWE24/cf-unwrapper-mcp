@@ -1,0 +1,16 @@
+name: Local 1C
+version: 1.0.0
+schema: v1
+models:
+  - name: Llama 3.1 Local
+    provider: ollama
+    model: llama3.1:8b
+    apiBase: http://127.0.0.1:11434
+    roles:
+      - chat
+    capabilities:
+      - tool_use
+mcpServers:
+  - name: cf-unwrapper
+    command: 'C:\Tools\CF-MCP\cf-unwrapper-mcp.exe'
+    args: []

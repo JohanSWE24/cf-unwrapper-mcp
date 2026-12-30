@@ -1,6 +1,8 @@
 use super::*;
 pub(super) fn searchable(p: &Path) -> bool {
-    p.ends_with("text") || matches!(p.extension().and_then(|v| v.to_str()), Some("xml" | "bsl"))
+    p.ends_with("text")
+        || p.ends_with("module")
+        || matches!(p.extension().and_then(|v| v.to_str()), Some("xml" | "bsl"))
 }
 pub(crate) fn search(s: &State, a: SearchArgs) -> Result {
     read(s, &a.dir_path, |d| {
@@ -17,8 +19,11 @@ pub(crate) fn search(s: &State, a: SearchArgs) -> Result {
         let query = normalize(&a.query);
         let mut hits = vec![];
         let mut skipped = 0;
-        for p in files(d)?.into_iter().filter(|p| searchable(p)) {
-            let Ok(v) = text(&p) else {
+        for p in files(d)?
+            .into_iter()
+            .filter(|p| searchable(p) || p.ends_with("Form.bin"))
+        {
+            let Ok(v) = module::source(&p) else {
                 skipped += 1;
                 continue;
             };

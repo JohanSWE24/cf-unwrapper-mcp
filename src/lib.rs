@@ -1,4 +1,5 @@
 //! Local MCP adapter for cf-unwrapper.
+pub mod cli;
 mod error;
 mod server;
 mod session;

@@ -121,8 +121,10 @@ impl Server {
             tool_router: Self::tool_router(),
         })
     }
-    /// Export a trusted 1C file to Designer XML.
-    #[tool(description = "Export a trusted 1C file to Designer XML")]
+    /// Unpack a trusted file. Check format: raw uses objects.Raw from list_objects, XML uses Designer paths.
+    #[tool(
+        description = "Unpack a trusted file. Check format: raw uses objects.Raw from list_objects, XML uses Designer paths"
+    )]
     async fn unpack(
         &self,
         Parameters(a): Parameters<UnpackArgs>,
@@ -147,8 +149,8 @@ impl Server {
     ) -> std::result::Result<CallToolResult, rmcp::ErrorData> {
         Ok(response(self.state.status(&a.job_id)))
     }
-    /// Group metadata XML by object type.
-    #[tool(description = "Group metadata XML by object type")]
+    /// List Designer objects or raw module paths for read_module.
+    #[tool(description = "List Designer objects or raw module paths for read_module")]
     async fn list_objects(
         &self,
         Parameters(a): Parameters<ListObjectsArgs>,
@@ -163,8 +165,10 @@ impl Server {
     ) -> std::result::Result<CallToolResult, rmcp::ErrorData> {
         Ok(response(self.run(move |s| tools::get_metadata(s, a)).await))
     }
-    /// Read BSL, optionally by inclusive line pairs.
-    #[tool(description = "Read BSL, optionally by inclusive line pairs")]
+    /// Read BSL. Use an object, Object/Forms/Name, or exact objects.Raw key. Optional inclusive line pairs.
+    #[tool(
+        description = "Read BSL. Use an object, Object/Forms/Name, or exact objects.Raw key. Optional inclusive line pairs"
+    )]
     async fn read_module(
         &self,
         Parameters(a): Parameters<ReadModuleArgs>,
@@ -187,8 +191,8 @@ impl Server {
     ) -> std::result::Result<CallToolResult, rmcp::ErrorData> {
         Ok(response(self.run(move |s| tools::list_forms(s, a)).await))
     }
-    /// Read managed form XML.
-    #[tool(description = "Read managed form XML")]
+    /// Read managed form XML or get binary form information.
+    #[tool(description = "Read managed form XML or get binary form information")]
     async fn read_form(
         &self,
         Parameters(a): Parameters<ReadFormArgs>,

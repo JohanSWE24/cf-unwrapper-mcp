@@ -268,3 +268,77 @@ fn managed_form_and_diff() {
         );
     }
 }
+
+#[test]
+fn managed_and_binary_form_modules() {
+    let tmp = assert_fs::TempDir::new().unwrap();
+    let mut c = Client::new(tmp.path());
+    let d = c.ok("unpack", json!({"file_path":fixture()}))["dir_path"].clone();
+    let forms = Path::new(d.as_str().unwrap()).join("Demo/Forms");
+    let ext = forms.join("Main/Ext");
+    std::fs::create_dir_all(ext.join("Form")).unwrap();
+    std::fs::write(forms.join("Main.xml"), "<Descriptor/>").unwrap();
+    let bsl = ext.join("Form/Module.bsl");
+    std::fs::write(&bsl, "\u{feff}// test").unwrap();
+    let args = json!({"dir_path":d,"object_path":"Demo/Forms/Main"});
+    assert_eq!(c.ok("read_module", args.clone())["content"], "// test");
+    let write = json!({"dir_path":d,"object_path":"Demo/Forms/Main","module_name":"Module","content":"// Проверка"});
+    c.ok("write_module", write.clone());
+    assert_eq!(
+        std::fs::read_to_string(&bsl).unwrap(),
+        "\u{feff}// Проверка"
+    );
+    std::fs::remove_file(bsl).unwrap();
+    use cf_unwrapper::container::{read_at, write as encode, Entry};
+    let entry = |name: &str, data: Vec<u8>| Entry {
+        name: name.into(),
+        created: 1,
+        modified: 2,
+        data,
+    };
+    let inner = encode(&[entry("text", b"// inner".to_vec())]);
+    let bin = ext.join("Form.bin");
+    std::fs::write(
+        &bin,
+        encode(&[entry("module", inner), entry("form", vec![42])]),
+    )
+    .unwrap();
+    assert_eq!(c.ok("read_module", args.clone())["content"], "// inner");
+    c.ok("write_module", write);
+    assert_eq!(c.ok("read_module", args)["content"], "// Проверка");
+    let result = c.ok("search", json!({"dir_path":d,"query":"Проверка"}));
+    assert_eq!(result["hits"][0]["file"], "Demo/Forms/Main/Ext/Form.bin");
+    let bytes = std::fs::read(bin).unwrap();
+    assert_eq!(read_at(&bytes, 0).unwrap().entries[1].data, vec![42]);
+}
+
+#[test]
+fn shell_commands() {
+    let run = |cmd: &str, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
+            .arg(cmd)
+            .arg("tests/fixtures/Module.epf")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    for (cmd, args, key) in [
+        ("verify", vec![], "parts"),
+        ("list", vec![], "objects"),
+        ("forms", vec!["Demo"], "forms"),
+        ("search", vec!["Тест"], "hits"),
+    ] {
+        let out = run(cmd, &args);
+        assert!(out.status.success(), "{:?}", out.stderr);
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert!(value.get(key).is_some());
+        if cmd == "search" {
+            assert!(!value[key].as_array().unwrap().is_empty());
+        }
+    }
+    let out = run("read", &["Demo"]);
+    assert!(out.status.success());
+    assert!(String::from_utf8(out.stdout).unwrap().contains("Тест"));
+    let bad = run("read", &["NoSuchObject"]);
+    assert!(!bad.status.success() && bad.stdout.is_empty());
+}

@@ -17,6 +17,7 @@ pub struct Session {
     pub id: String,
     pub source: PathBuf,
     pub kind: String,
+    pub raw: bool,
     pub bytes: u64,
     pub created: DateTime<Utc>,
     pub gate: RwLock<()>,
@@ -37,6 +38,7 @@ impl Session {
             id,
             bytes: source.metadata()?.len(),
             source,
+            raw: kind == "erf",
             kind,
             created: Utc::now(),
             gate: RwLock::new(()),
@@ -49,7 +51,7 @@ impl Session {
         self.dir.path().join("xml")
     }
     pub fn info(&self) -> Value {
-        json!({"id":self.id,"source_file":self.source,"dir_path":self.path(),"kind":self.kind,"created_at":self.created,"bytes":self.bytes,"format":if self.kind=="erf"{"raw"}else{"xml"},"skipped":self.skipped})
+        json!({"id":self.id,"source_file":self.source,"dir_path":self.path(),"kind":self.kind,"created_at":self.created,"bytes":self.bytes,"fallback":self.raw && self.kind=="epf","format":if self.raw{"raw"}else{"xml"},"skipped":self.skipped})
     }
     fn close(self) -> Result<()> {
         drop(self.lease);

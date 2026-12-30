@@ -18,7 +18,7 @@ pub(crate) fn repack(s: &State, a: RepackArgs) -> Result {
     }
     let d = session.path();
     let paths = files(&d)?;
-    let data = if session.kind == "erf" {
+    let data = if session.raw {
         cf_unwrapper::unpack::pack_dir(&d).map_err(Error::Invalid)?
     } else {
         let input = if session.kind == "epf" {
@@ -37,10 +37,11 @@ pub(crate) fn repack(s: &State, a: RepackArgs) -> Result {
         if !imp.refused.is_empty() {
             return Err(Error::Invalid(format!("refused: {:?}", imp.refused)));
         }
-        let data = xml::imp::cf(&input, &imp).map_err(Error::Invalid)?;
-        Config::open(&data).map_err(Error::Invalid)?;
-        data
+        xml::imp::cf(&input, &imp).map_err(Error::Invalid)?
     };
+    if session.kind != "erf" {
+        Config::open(&data).map_err(Error::Invalid)?;
+    }
     let mut v = info::check(&data)?;
     save(&a.output_path, &data, false)?;
     v["output_path"] = json!(a.output_path);

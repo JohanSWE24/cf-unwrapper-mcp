@@ -4,6 +4,12 @@
 
 Examples show request parameters and structured results. Replace paths with values from the same server process. Ranges are inclusive, starting at one. Use the complete text for writes. Malformed requests may be rejected earlier by the SDK.
 
+## 0.1.1
+
+В ответе unpack поле `format` принимает значения `xml` и `raw`. Для EPF значение `fallback=true` означает, что XML-экспорт оказался неполным. В режиме raw берите object_path из objects.Raw, а module_name для записи из последнего компонента пути (text или module). Доступны только отдельные открытые записи. Метаданные Designer и список форм в raw недоступны.
+
+В XML-сессии для read_module и write_module передайте object_path вида Demo/Forms/Main и module_name равным Module. Для обычных форм read_form возвращает format=binary, path, bytes и xml=null. Поиск включает открытый BSL внутри Form.bin.
+
 ## unpack
 
 Распаковать в новую сессию. Export a trusted 1C file to Designer XML.

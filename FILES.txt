@@ -28,7 +28,10 @@ examples/mcp_config_examples/cursor.json
 examples/mcp_config_examples/vscode.json
 examples/vscode/.vscode/mcp.json
 examples/vscode/START.md
+examples/vscode/Test-Ollama.ps1
+examples/vscode/continue-ollama.yaml
 scripts/prepare-crate.sh
+src/cli.rs
 src/error.rs
 src/lib.rs
 src/main.rs

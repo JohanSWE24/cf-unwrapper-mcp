@@ -17,9 +17,16 @@ pub(crate) fn read_form(s: &State, a: ReadFormArgs) -> Result {
     read(s, &a.dir_path, |d| {
         let base = object(d, &a.object_path)?.join("Forms");
         let p = base.join(name(&a.form_name)?).join("Ext/Form.xml");
-        if !files(&base)?.contains(&p) {
+        let paths = files(&base)?;
+        if !paths.contains(&p) {
+            let bin = p.with_extension("bin");
+            if paths.contains(&bin) {
+                return Ok(
+                    json!({"format":"binary","path":rel(d,&bin),"bytes":bin.metadata()?.len(),"xml":null}),
+                );
+            }
             return Err(bad("managed form not found"));
         }
-        Ok(json!({"xml":text(&p)?}))
+        Ok(json!({"format":"xml","xml":text(&p)?}))
     })
 }

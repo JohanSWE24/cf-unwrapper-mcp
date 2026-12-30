@@ -4,7 +4,7 @@ pub(crate) fn list_objects(s: &State, a: ListObjectsArgs) -> Result {
         if d.join(".cfkit").exists() {
             let mut raw = vec![];
             for p in files(d)? {
-                if p.ends_with("text") {
+                if p.ends_with("text") || p.ends_with("module") {
                     raw.push(rel(d, &p))
                 }
             }

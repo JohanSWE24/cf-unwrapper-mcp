@@ -2,13 +2,25 @@
 
 [crates.io](https://crates.io/crates/cf-unwrapper-mcp) · [Русский](README.md) · [Schemas and examples](docs/tools.md) · [Architecture](docs/architecture.md)
 
-A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.0 is a preview. Use trusted copies and validate rebuilt artifacts in a test instance.
+A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.1 includes form module support and [Ollama examples](examples/vscode/START.md). Use trusted copies and validate rebuilt artifacts in a test instance.
+
+## CLI · PowerShell and Bash
+
+No arguments starts MCP over stdio. Commands use temporary sessions and require no editor or model. Use trusted copies. In PowerShell, run `.\cf-unwrapper-mcp.exe` from the extracted directory.
+
+```sh
+cf-unwrapper-mcp verify Module.epf
+cf-unwrapper-mcp list Module.epf
+cf-unwrapper-mcp forms Module.epf Demo
+cf-unwrapper-mcp search Module.epf "Тест"
+cf-unwrapper-mcp read Module.epf Demo
+```
+
+The read command prints UTF-8 BSL. Other commands emit JSON. Errors exit with a nonzero code. Use Object/Forms/Name for forms and objects.Raw keys in raw mode.
 
 ## VS Code · Windows x64
 
-**[Download the portable workspace (ZIP, 6.4 MiB)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/download/preview-0.1.0/cf-unwrapper-mcp-0.1.0-vscode-win64.zip)**
-
-Extract the archive anywhere and open the `CF-MCP` folder in VS Code. It includes the server, `.vscode/mcp.json`, a sample `Module.epf` and a quick check in `START.md`.
+[GitHub releases](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama and Continue](examples/vscode/START.md). CLI and local smoke tests require 0.1.1 or later.
 
 ## Installation for other clients
 
@@ -16,7 +28,7 @@ Use stable Rust and a C toolchain for static zlib. Choose one installation sourc
 
 ```sh
 # crates.io
-cargo install cf-unwrapper-mcp --version 0.1.0 --locked
+cargo install cf-unwrapper-mcp --locked
 # GitHub
 cargo install --git https://github.com/JohanSWE24/cf-unwrapper-mcp --locked
 # Local checkout
@@ -51,7 +63,7 @@ Unpack a trusted file. Pass the returned dir_path to list_objects and use its ob
 
 ## Operation and limitations
 
-rmcp dispatches requests to two Tokio blocking workers. Each session has a UUID, original file, byte count and creation time. CF, CFE and EPF use Designer XML with separate BSL. The experimental ERF adapter uses raw container entries. Choose an objects.Raw key and use text as module_name. ERF metadata and forms are unavailable. Only synthetic raw-mode tests have run. Skipped exports and refused imports block XML rebuilds. Binary identity, signatures, platform acceptance and syntax are outside verify's scope.
+rmcp dispatches requests to two Tokio blocking workers. Each session has a UUID, original file, byte count and creation time. CF, CFE and EPF use Designer XML with separate BSL. The experimental ERF adapter uses raw container entries. Choose an objects.Raw key and use text as module_name. ERF metadata and forms are unavailable. EPF falls back to raw entries if the XML export fails or skips entries. Raw mode exposes standalone text and module entries only. Real ERF files remain untested. Skipped exports and refused imports block XML rebuilds. Binary identity, signatures, platform acceptance and syntax are outside verify's scope.
 
 Set CF_UNWRAPPER_MCP_TEMP_DIR to an absolute private directory. CF_UNWRAPPER_MCP_MAX_AGE_HOURS enables startup cleanup of old unlocked sessions. RUST_LOG controls stderr diagnostics. The 16 MiB text limit does not bound total decompression or memory usage. Keep the process isolated from sensitive files.
 
