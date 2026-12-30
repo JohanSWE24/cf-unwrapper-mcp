@@ -48,12 +48,12 @@ ollama list
 .\cf-unwrapper-mcp.exe search .\Module.epf "Тест"
 ```
 
-Команда read выводит текст модуля. Остальные команды выводят JSON. Полный список доступен через --help.
+Команда read выводит текст модуля. Остальные команды чтения выводят JSON. Для каталогов используйте `batch` и формат JSONL. Справка доступна через `--help`.
 
 ## Анализ конкретной процедуры
 
 ```powershell
-.\cf-unwrapper-mcp.exe анализ .\Module.epf --name Тест
+.\cf-unwrapper-mcp.exe analyze .\Module.epf --exports
 .\Test-Ollama.ps1 -File .\Module.epf -Method Тест -McpOnly
 .\Test-Ollama.ps1 -File .\Module.epf -Method Тест
 ```

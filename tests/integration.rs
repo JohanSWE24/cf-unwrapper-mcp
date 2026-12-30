@@ -393,7 +393,7 @@ fn batch_zip_filter_and_errors() {
     let out = root.join("report.jsonl");
     let run = || {
         Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
-            .arg("пакет")
+            .arg("batch")
             .arg(root)
             .args(["--vfk", "--name", "тест", "-o"])
             .arg(&out)
@@ -413,4 +413,52 @@ fn batch_zip_filter_and_errors() {
     assert!(rows.iter().any(|r| r["error"].is_string()));
     assert!(!run().status.success());
     assert_eq!(data, std::fs::read_to_string(out).unwrap());
+}
+
+#[test]
+fn cli_uses_ascii_commands_and_russian_descriptions() {
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let help = run(&["--help"]);
+    assert!(help.status.success());
+    let text = String::from_utf8(help.stdout).unwrap();
+    assert!(text.contains("Команды"));
+    assert!(text.contains("Показать справку"));
+    for command in [
+        "verify", "list", "forms", "read", "search", "analyze", "batch",
+    ] {
+        assert!(text
+            .lines()
+            .any(|line| line.split_whitespace().next() == Some(command)));
+        let sub = run(&[command, "--help"]);
+        assert!(sub.status.success());
+        let sub = String::from_utf8(sub.stdout).unwrap();
+        assert!(sub
+            .lines()
+            .find(|line| line.starts_with("Использование"))
+            .unwrap()
+            .trim_start_matches("Использование")
+            .is_ascii());
+    }
+    for old in [
+        "проверить",
+        "список",
+        "формы",
+        "читать",
+        "поиск",
+        "анализ",
+        "пакет",
+    ] {
+        assert!(!run(&[old, "--help"]).status.success());
+    }
+    let out = run(&["analyze", "tests/fixtures/Module.epf", "--name", "Тест"]);
+    assert!(out.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stdout).unwrap()["matched"],
+        1
+    );
 }

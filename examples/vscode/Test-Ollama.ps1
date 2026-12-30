@@ -42,7 +42,7 @@ function Invoke-LocalTool($name,$arguments) {
 }
 $dir = $null
 try {
-    $null = Invoke-LocalRpc 'initialize' @{protocolVersion='2025-06-18';capabilities=@{};clientInfo=@{name='CF-Local';version='0.1.2'}}
+    $null = Invoke-LocalRpc 'initialize' @{protocolVersion='2025-06-18';capabilities=@{};clientInfo=@{name='CF-Local';version='0.1.3'}}
     Invoke-LocalRpc 'notifications/initialized' @{} -Notice
     $tools = Invoke-LocalRpc 'tools/list' @{}
     Write-Host "MCP — $($tools.tools.Count) инструментов"
@@ -50,7 +50,7 @@ try {
         if ($ObjectPath) { throw 'Выберите один параметр -Method или -ObjectPath' }
         $r = Invoke-LocalTool 'analyze_bsl' @{file_path=$path;name=$Method;source=$true}
         $matchesFound = @($r.modules | ForEach-Object { $_.methods })
-        if ($matchesFound.Count -ne 1) {throw "Совпадений $($matchesFound.Count). Уточните имя через команду анализ."}
+        if ($matchesFound.Count -ne 1) {throw "Совпадений $($matchesFound.Count). Уточните имя с помощью cf-unwrapper-mcp analyze --help."}
         $code = $matchesFound[0].source
         Write-Host "Метод $($matchesFound[0].name), строка $($matchesFound[0].line)"
         $sample = $code.Substring(0,[Math]::Min(3000,$code.Length))

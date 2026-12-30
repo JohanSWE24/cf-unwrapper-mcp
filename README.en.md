@@ -8,15 +8,15 @@
 [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-16_tools-blue)](docs/tools.md)
 
-## BSL analysis and batch mode · 0.1.2
+## BSL analysis and batch mode
 
-Run `cf-unwrapper-mcp analyze Module.epf --name Test` or `cf-unwrapper-mcp batch ./clients --jobs 2 -o report.jsonl`. EPF, CF, CFE and UTF-8 BSL are supported. Batch mode also reads ZIP entries without extracting them. Use --exports, --modules-only or --name with --source. Check skipped entries and parser errors before interpreting missing matches. Reports use one-based source lines. For optional zero-based diagnostics pass --analyzer with a trusted path to [bsl-analyzer-app](https://github.com/itrous/bsl-analyzer/releases/tag/v0.4.11). This CLI-only extension runs on temporary copies. See [the Russian guide](README.md) for limits.
+Run `cf-unwrapper-mcp analyze Module.epf --exports` or `cf-unwrapper-mcp batch ./clients --jobs 2 -o report.jsonl`. EPF, CF, CFE and UTF-8 BSL are supported. Batch mode also reads ZIP entries without extracting them. Use --exports, --modules-only or --name with --source. Check skipped entries and parser errors before interpreting missing matches. Reports use one-based source lines. For optional zero-based diagnostics pass --analyzer with a trusted path to [bsl-analyzer-app](https://github.com/itrous/bsl-analyzer/releases/tag/v0.4.11). This CLI-only extension runs on temporary copies. See [the Russian guide](README.md) for limits.
 
-A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.1 includes form module support and [Ollama examples](examples/vscode/START.md). Use trusted copies and validate rebuilt artifacts in a test instance.
+A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. The project includes form module support and [Ollama examples](examples/vscode/START.md). Use trusted copies and validate rebuilt artifacts in a test instance.
 
 ## CLI · PowerShell and Bash
 
-No arguments starts MCP over stdio. Commands use temporary sessions and require no editor or model. Use trusted copies. In PowerShell, run `.\cf-unwrapper-mcp.exe` from the extracted directory.
+Run without arguments to start MCP over stdio. Command names and flags are in English. Help descriptions are in Russian. Commands use temporary sessions and require no editor or model. Use trusted copies. In PowerShell, run `.\cf-unwrapper-mcp.exe` from the extracted directory.
 
 ```sh
 cf-unwrapper-mcp verify Module.epf
@@ -30,7 +30,7 @@ The read command prints UTF-8 BSL. Other commands emit JSON. Errors exit with a 
 
 ## VS Code · Windows x64
 
-[GitHub releases](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama and Continue](examples/vscode/START.md). CLI and local smoke tests require 0.1.1 or later.
+[GitHub releases](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama and Continue](examples/vscode/START.md). Use the latest archive for the complete CLI.
 
 ## Installation for other clients
 

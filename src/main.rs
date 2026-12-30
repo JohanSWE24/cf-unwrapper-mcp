@@ -4,7 +4,7 @@ use rmcp::{transport::stdio, ServiceExt};
 #[derive(Parser)]
 #[command(
     version,
-    about = "Инструменты 1С и анализ BSL. Без команды запускается MCP через stdio.",
+    about = "Анализ BSL и работа с файлами 1С. Без аргументов запускается MCP-сервер через stdio.",
     after_help = "Открывайте только доверенные файлы. Переменные среды — CF_UNWRAPPER_MCP_TEMP_DIR, CF_UNWRAPPER_MCP_MAX_AGE_HOURS, RUST_LOG"
 )]
 struct Cli {
@@ -22,7 +22,6 @@ async fn main() -> anyhow::Result<()> {
                     "Print this message or the help of the given subcommand(s)",
                     "Показать справку по команде",
                 ),
-                ("[alias:", "[вариант"),
                 ("Usage:", "Использование"),
                 ("Commands:", "Команды"),
                 ("Arguments:", "Аргументы"),
@@ -33,19 +32,7 @@ async fn main() -> anyhow::Result<()> {
                 ),
                 ("Print help", "Показать справку"),
                 ("Print version", "Показать версию"),
-                ("[OPTIONS]", "[ПАРАМЕТРЫ]"),
-                ("[COMMAND]", "[КОМАНДА]"),
                 ("[default:", "[по умолчанию"),
-                ("<FILE>", "<ФАЙЛ>"),
-                ("<FOLDER>", "<КАТАЛОГ>"),
-                ("<NAME>", "<ИМЯ>"),
-                ("<QUERY>", "<ТЕКСТ>"),
-                ("<OBJECT>", "<ОБЪЕКТ>"),
-                ("<JOBS>", "<ПОТОКИ>"),
-                ("<ANALYZER>", "<ПУТЬ>"),
-                ("<OUTPUT>", "<ОТЧЁТ>"),
-                ("<MODULE>", "<МОДУЛЬ>"),
-                ("[aliases:", "[варианты"),
             ] {
                 help = help.replace(en, ru);
             }

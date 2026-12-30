@@ -1,8 +1,8 @@
 [package]
 name = "cf-unwrapper-mcp"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
-description = "CLI и MCP для 1С на Rust. Анализ BSL, пакетный поиск процедур и функций, чтение и сборка EPF, CF и CFE"
+description = "CLI и MCP-сервер для 1С. Анализ модулей BSL, поиск по каталогам и ZIP, распаковка и сборка EPF, CF и CFE."
 license = "MIT"
 repository = "https://github.com/JohanSWE24/cf-unwrapper-mcp"
 documentation = "https://github.com/JohanSWE24/cf-unwrapper-mcp/blob/main/docs/tools.md"

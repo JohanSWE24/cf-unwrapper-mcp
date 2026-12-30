@@ -29,16 +29,12 @@ impl Filter {
 #[derive(Subcommand)]
 pub enum Command {
     /// Проверить структуру контейнера без выполнения кода
-    #[command(visible_alias = "проверить")]
     Verify { file: PathBuf },
     /// Показать объекты или пути записей RAW
-    #[command(visible_alias = "список")]
     List { file: PathBuf },
     /// Показать формы объекта
-    #[command(visible_alias = "формы")]
     Forms { file: PathBuf, object: String },
     /// Вывести текст модуля объекта, формы или записи RAW
-    #[command(visible_alias = "читать")]
     Read {
         file: PathBuf,
         object: String,
@@ -47,7 +43,6 @@ pub enum Command {
         module: Option<String>,
     },
     /// Найти строку в открытых модулях и XML
-    #[command(visible_alias = "поиск")]
     Search {
         file: PathBuf,
         query: String,
@@ -55,8 +50,8 @@ pub enum Command {
         #[arg(long)]
         case_sensitive: bool,
     },
-    /// Разобрать модули, процедуры и функции EPF, CF, CFE или BSL
-    #[command(visible_aliases=["анализ","procedures"])]
+    /// Найти процедуры и функции в EPF, CF, CFE или BSL
+    #[command(alias = "procedures")]
     Analyze {
         file: PathBuf,
         #[command(flatten)]
@@ -65,8 +60,7 @@ pub enum Command {
         #[arg(long)]
         analyzer: Option<PathBuf>,
     },
-    /// Обработать каталог или ZIP и записать отчёт JSONL
-    #[command(visible_alias = "пакет")]
+    /// Проверить файлы в каталоге или ZIP и создать отчёт JSONL
     Batch {
         folder: PathBuf,
         /// Путь к доверенному bsl-analyzer-app для диагностики каждого файла
@@ -145,7 +139,7 @@ impl Command {
             Forms { object, .. } => {
                 anyhow::ensure!(
                     session["format"] == "xml",
-                    "Формы Designer недоступны в RAW. Используйте анализ"
+                    "Формы Designer недоступны в RAW. Используйте команду analyze"
                 );
                 tools::list_forms(
                     &s,

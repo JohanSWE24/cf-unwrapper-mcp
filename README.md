@@ -8,9 +8,9 @@
 [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-16_tools-blue)](docs/tools.md)
 
-CLI и MCP-сервер для работы с кодом 1С на Rust. Анализирует открытые модули, находит процедуры и функции, обрабатывает каталоги и ZIP. Через MCP можно править копию и собирать новый контейнер. Для встроенного анализа не нужны платформа 1С, редактор или модель.
+CLI и MCP-сервер для работы с файлами 1С. Утилита находит процедуры и функции BSL в отдельных файлах, каталогах и ZIP. Через MCP можно редактировать модули в копии и собирать новый контейнер. Для встроенного анализа не нужны платформа 1С, редактор или языковая модель.
 
-## Быстрый старт
+## Установка и обновление
 
 ```powershell
 cargo install cf-unwrapper-mcp --locked
@@ -18,39 +18,57 @@ cf-unwrapper-mcp --version
 cf-unwrapper-mcp --help
 ```
 
-[Сборки Windows x64](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama и Continue](examples/vscode/START.md). Без установки через Cargo откройте папку CF-MCP и используйте `.\cf-unwrapper-mcp.exe`. Без аргументов программа запускает сервер MCP через stdio.
+[Скачать сборку Windows x64](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest) · [Настроить Ollama и Continue](examples/vscode/START.md)
 
-## Анализ BSL с версии 0.1.2
+В готовой сборке откройте PowerShell в папке `CF-MCP` и используйте `.\cf-unwrapper-mcp.exe` вместо `cf-unwrapper-mcp`. Без аргументов запускается MCP-сервер, который ждёт запросы через стандартный ввод.
 
-Один файл можно проверить прямо в PowerShell. Замените путь и часть имени процедуры. Для Windows PowerShell задайте UTF-8 перед чтением JSON.
+## Команды CLI
+
+| Команда | Назначение |
+|---|---|
+| `verify <FILE>` | Проверить структуру контейнера без выполнения BSL |
+| `list <FILE>` | Получить список объектов Designer или путей к записям RAW |
+| `forms <FILE> <OBJECT>` | Перечислить формы объекта Designer |
+| `read <FILE> <OBJECT>` | Прочитать код модуля объекта или формы |
+| `search <FILE> <QUERY>` | Найти текст в доступных модулях и XML |
+| `analyze <FILE>` | Найти объявления процедур и функций в EPF, CF, CFE или BSL |
+| `batch <FOLDER>` | Проверить каталог или ZIP и сформировать отчёт JSONL |
+| `help <COMMAND>` | Показать справку по команде |
+
+Имена команд и ключей пишутся по-английски. Пути, имена объектов и поисковые запросы могут содержать кириллицу. Например, `cf-unwrapper-mcp help analyze` покажет параметры анализа.
+
+## Анализ одного файла
+
+В PowerShell укажите путь к обработке. Пример выводит экспортные методы с номерами строк.
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $file = 'C:\Test\Demo.epf'
-$r = cf-unwrapper-mcp анализ $file --name 'ПослеФормирования' | ConvertFrom-Json
+$r = cf-unwrapper-mcp analyze $file --exports | ConvertFrom-Json
 $r | Select-Object module_count, matched, parse_errors, skipped
-$r.modules | ForEach-Object { $_.module; $_.methods | Format-Table kind, name, line, end_line, export }
+$r.modules | ForEach-Object {
+    $_.module
+    $_.methods | Format-Table kind, name, line, end_line
+}
 ```
 
-| Русская команда | Английская команда | Что делает |
-|---|---|---|
-| проверить | verify | Проверяет структуру контейнера |
-| список | list | Показывает объекты Designer или записи RAW |
-| формы | forms | Перечисляет формы объекта Designer |
-| читать | read | Выводит BSL объекта, формы или записи RAW |
-| поиск | search | Ищет текст в выгрузке с учётом её ограничений |
-| анализ | analyze | Разбирает объявления BSL напрямую из исходного файла |
-| пакет | batch | Обходит каталог и ZIP, выдаёт JSONL |
+Команда `analyze` читает открытые модули напрямую по метаданным, даже если выгрузка XML завершилась с ошибкой. Для отдельных файлов BSL используйте UTF-8.
 
-`анализ` читает EPF, CF, CFE и отдельные BSL в UTF-8. Модули форм извлекаются напрямую по метаданным даже при сбое XML. Ключ `--modules-only` показывает перечень модулей, `--exports` оставляет экспортные методы. Фильтр `--name` ищет часть имени без учёта регистра. Добавьте `--source` вместе с именем, чтобы получить текст совпавших методов. Без него исходный код в отчёт не включается.
+- `--modules-only` выводит список модулей без разбора методов.
+- `--exports` оставляет только экспортные процедуры и функции.
+- `--name` ищет по части имени без учёта регистра. Например, `--name 'ПослеФормирования'`.
+- `--source` вместе с `--name` добавляет код найденных методов в отчёт. По умолчанию исходный код в отчёт не попадает.
+
 
 Встроенный анализатор использует [tree-sitter-bsl](https://github.com/alkoleft/tree-sitter-bsl). Номера строк начинаются с 1. Поле `matched` считает объявления, включая одноимённые в разных модулях. При фильтрации `module_count` показывает общее число прочитанных модулей. Проверьте `skipped` и `parse_errors` перед выводом об отсутствии метода. Ошибки разбора могут быть вызваны особенностями грамматики. В каждом модуле возвращаются первые 50 позиций ошибок. Список объявлений не подтверждает вызов метода при исполнении.
 
 ## Массовая проверка
 
+Пример собирает экспортные методы клиентских обработок. Уберите `--exports`, чтобы включить внутренние процедуры и функции.
+
 ```powershell
-cf-unwrapper-mcp пакет 'D:\Клиенты' --vfk --name 'ПослеФормирования' --jobs 2 -o 'D:\Отчёт.jsonl'
-Get-Content 'D:\Отчёт.jsonl' -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } |
+cf-unwrapper-mcp batch 'D:\Clients' --vfk --exports --jobs 2 -o 'D:\Report.jsonl'
+Get-Content 'D:\Report.jsonl' -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } |
   Where-Object { $_.matched -gt 0 -or $_.error } |
   Select-Object archive, path, matched, parse_errors, error
 ```
@@ -67,12 +85,12 @@ Get-Content 'D:\Отчёт.jsonl' -Encoding UTF8 | ForEach-Object { $_ | Convert
 
 ```powershell
 $analyzer = 'C:\Tools\bsl-analyzer-app-windows-amd64.exe'
-$r = cf-unwrapper-mcp анализ $file --analyzer $analyzer | ConvertFrom-Json
+$r = cf-unwrapper-mcp analyze $file --analyzer $analyzer | ConvertFrom-Json
 $r.analyzer
 $r.modules | ForEach-Object { $_.diagnostics }
 ```
 
-Ключ `--analyzer` доступен и в команде `пакет`. Для каждого файла утилита сохраняет открытые модули во временный каталог, запускает анализатор с форматом JSONL и удаляет каталог после завершения. Диагностика относится ко всем извлечённым модулям, координаты анализатора начинаются с 0. Контекст полной информационной базы отсутствует. Для большого каталога сначала отберите кандидатов встроенным анализатором.
+Ключ `--analyzer` доступен и в команде `batch`. Для каждого файла утилита сохраняет открытые модули во временный каталог, запускает анализатор с форматом JSONL и удаляет каталог после завершения. Диагностика относится ко всем извлечённым модулям, координаты анализатора начинаются с 0. Контекст полной информационной базы отсутствует. Для большого каталога сначала отберите кандидатов встроенным анализатором.
 
 
 ## Установка для других клиентов
@@ -120,7 +138,7 @@ cargo install --path . --locked
 
 Замените примеры путей реальными значениями. После unpack используйте ровно тот dir_path, который вернул сервер в этом процессе. Все операции возвращают status. Для фоновой работы проверяйте также state. При ошибке операции читайте message. Подробные схемы и ответы приведены в [справочнике](docs/tools.md).
 
-| Tool | Назначение | Пример arguments |
+| Инструмент | Назначение | Пример аргументов |
 |---|---|---|
 | [analyze_bsl](docs/tools.md#analyze_bsl) | Разобрать исходный файл без unpack | `{"file_path":"/work/Demo.epf","name":"Тест"}` |
 | [unpack](docs/tools.md#unpack) | Распаковать в новую сессию | `{"file_path":"/work/Demo.epf"}` |
