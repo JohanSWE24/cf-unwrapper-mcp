@@ -1,0 +1,22 @@
+name: Initial crates.io publication
+on:
+  push:
+    branches: [publish-crate-0.1.0]
+    paths: ['.github/workflows/initial-crate.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: crates-io
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 708444c4e23a7583a17c9b336da4db60c1c6a066
+          persist-credentials: false
+      - run: bash scripts/prepare-crate.sh "$RUNNER_TEMP/crate"
+      - run: cargo test --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --all-features
+      - run: cargo publish --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
