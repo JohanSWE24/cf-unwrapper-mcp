@@ -1,0 +1,57 @@
+name: Publish 0.1.3
+on:
+  push:
+    branches: [publish-crate-0.1.3]
+    paths: ['.github/workflows/publish-013.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: crates-io
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 945e6ca65396cacbc930582f455bad666399db00
+          persist-credentials: false
+      - run: bash scripts/prepare-crate.sh "$RUNNER_TEMP/crate"
+      - run: cargo test --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --all-features
+      - run: cargo publish --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 945e6ca65396cacbc930582f455bad666399db00
+          persist-credentials: false
+      - run: cargo build --locked --release
+      - shell: bash
+        run: |
+          set -eu
+          mkdir CF-MCP
+          cp -r examples/vscode/. CF-MCP/
+          cp tests/fixtures/Module.epf LICENSE SECURITY.md docs/*.txt target/release/cf-unwrapper-mcp.exe CF-MCP/
+          ./CF-MCP/cf-unwrapper-mcp.exe analyze CF-MCP/Module.epf --exports
+          (cd CF-MCP && sha256sum cf-unwrapper-mcp.exe Module.epf Test-Ollama.ps1 continue-ollama.yaml .vscode/mcp.json > SHA256SUMS.txt)
+          7z a cf-unwrapper-mcp-0.1.3-vscode-win64.zip CF-MCP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: cf-unwrapper-mcp-0.1.3-vscode-win64.zip
+  release:
+    needs: [publish, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - run: |
+          sha256sum *.zip > SHA256SUMS
+          gh release create v0.1.3 --target 945e6ca65396cacbc930582f455bad666399db00 --repo "$GITHUB_REPOSITORY" --title "0.1.3 · CLI и справка PowerShell" --notes "Команды и параметры CLI теперь только на английском. Описания в справке на русском. Для анализа одного файла используйте analyze, для каталога и ZIP — batch. Обновлены примеры PowerShell и инструкция для VS Code." *.zip SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
