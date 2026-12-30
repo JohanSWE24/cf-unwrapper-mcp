@@ -1,0 +1,25 @@
+name: Windows release 0.1.1
+on:
+  push:
+    branches: [windows-release-0.1.1]
+    paths: ['.github/workflows/windows-011.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          run-id: 52733790500
+          github-token: ${{ github.token }}
+      - run: |
+          unzip -t cf-unwrapper-mcp-0.1.1-vscode-win64.zip
+          sha256sum *.zip > SHA256SUMS
+          gh release create v0.1.1 --target c0feae19c9c5b5c92cf785a6ebb7ebf26a34a927 --repo "$GITHUB_REPOSITORY" --title "0.1.1 · CLI and MCP for 1C" --notes "Read-only shell commands, form modules, raw EPF fallback and a local Ollama smoke test. Extract CF-MCP and open START.md." *.zip SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
