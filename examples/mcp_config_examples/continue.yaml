@@ -1,0 +1,7 @@
+name: Local 1C
+version: 1.0.0
+schema: v1
+mcpServers:
+  - name: cf-unwrapper
+    command: "C:\\Tools\\cf-unwrapper-mcp\\cf-unwrapper-mcp.exe"
+    args: []

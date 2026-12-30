@@ -1,0 +1,30 @@
+[package]
+name = "cf-unwrapper-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Local stdio MCP server for 1C containers, Designer XML and BSL"
+license = "MIT"
+repository = "https://github.com/JohanSWE24/cf-unwrapper-mcp"
+keywords = ["1c","mcp","cf","epf","unwrapper"]
+categories = ["command-line-utilities","development-tools"]
+readme = "README.md"
+
+[dependencies]
+cf-unwrapper = { git = "https://github.com/RunetX/cf-unwrapper", rev = "1df39427360ed1005cbcfe23555d66f274a20bee" }
+rmcp = { version = "3", features = ["server","transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread","macros","sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+tempfile = "3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = {version="1", features=["v4"]}
+chrono = {version="0.4",features=["serde"]}
+walkdir = "2"
+similar = "2"
+clap = {version="4",features=["derive"]}
+fs2 = "0.4"
+[dev-dependencies]
+assert_fs = "1"

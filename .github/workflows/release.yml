@@ -1,0 +1,68 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  binaries:
+    needs: checks
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo build --release --locked
+      - shell: bash
+        run: |
+          set -eu
+          name="cf-unwrapper-mcp-$RUNNER_OS-$RUNNER_ARCH"
+          mkdir "$name"
+          cp README*.md LICENSE "$name/"
+          cp -r examples/mcp_config_examples "$name/"
+          cp tests/fixtures/Module.epf "$name/"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp target/release/cf-unwrapper-mcp.exe "$name/"
+          else
+            cp target/release/cf-unwrapper-mcp "$name/"
+          fi
+          tar -czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.os }}
+          path: '*.tar.gz'
+  registry:
+    needs: binaries
+    runs-on: ubuntu-latest
+    environment: crates-io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          test "$GITHUB_REF_NAME" = "v$version"
+          bash scripts/prepare-crate.sh "$RUNNER_TEMP/crate"
+      - run: cargo publish --manifest-path "$RUNNER_TEMP/crate/Cargo.toml" --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+  release:
+    needs: registry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: binary-*
+          merge-multiple: true
+      - run: |
+          sha256sum *.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes *.tar.gz SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

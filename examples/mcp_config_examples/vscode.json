@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "cf-unwrapper": {
+      "type": "stdio",
+      "command": "C:\\Tools\\cf-unwrapper-mcp\\cf-unwrapper-mcp.exe"
+    }
+  }
+}

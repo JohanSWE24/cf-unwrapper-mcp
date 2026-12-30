@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.epf binary
+tests/fixtures/upstream/*.xml -text whitespace=cr-at-eol
+tests/fixtures/upstream/**/*.xml -text whitespace=cr-at-eol

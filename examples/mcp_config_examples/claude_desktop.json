@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cf-unwrapper": {
+      "command": "C:\\Tools\\cf-unwrapper-mcp\\cf-unwrapper-mcp.exe",
+      "args": []
+    }
+  }
+}
