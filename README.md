@@ -19,13 +19,13 @@
 
 ## Установка для других клиентов
 
-Для установки через Cargo нужны актуальный Rust stable и компилятор C для статической zlib. В Windows подойдёт Visual Studio Build Tools с рабочей нагрузкой C++. Выберите один источник установки. До появления версии в реестре используйте GitHub.
+Для установки через Cargo нужны актуальный Rust stable и компилятор C для статической zlib. В Windows подойдёт Visual Studio Build Tools с рабочей нагрузкой C++. Выберите один источник установки.
 
 ```sh
+# crates.io
+cargo install cf-unwrapper-mcp --version 0.1.0 --locked
 # GitHub
 cargo install --git https://github.com/JohanSWE24/cf-unwrapper-mcp --locked
-# crates.io после публикации версии 0.1.0
-cargo install cf-unwrapper-mcp --version 0.1.0 --locked
 # Из локального репозитория
 cargo install --path . --locked
 ```

@@ -15,8 +15,6 @@ core="$work/crates/cf-unwrapper"
 cd "$dst"
 # Keep documentation links usable when crates.io renders the README.
 sed -Ei 's@\]\((docs/|examples/|README|LICENSE|CONTRIBUTING|SECURITY|CHANGELOG)@](https://github.com/JohanSWE24/cf-unwrapper-mcp/blob/main/\1@g' README*.md
-sed -i 's/До появления версии в реестре используйте GitHub./Пакет включает исходный код ядра cf-unwrapper./;s/ после публикации версии 0.1.0//' README.md
-sed -i 's/Until the first registry release is available, install from GitHub./The package includes the cf-unwrapper source./;s/ once 0.1.0 is published//' README.en.md
 mkdir engine
 cp -R "$core"/{src,formats,licenses,LICENSE} engine/
 printf '%s\n' "RunetX/cf-unwrapper $revision" > engine/ORIGIN

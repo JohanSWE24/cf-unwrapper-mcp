@@ -1,6 +1,6 @@
 # cf-unwrapper-mcp
 
-[Русский](README.md) · [Schemas and examples](docs/tools.md) · [Architecture](docs/architecture.md)
+[crates.io](https://crates.io/crates/cf-unwrapper-mcp) · [Русский](README.md) · [Schemas and examples](docs/tools.md) · [Architecture](docs/architecture.md)
 
 A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.0 is a preview. Use trusted copies and validate rebuilt artifacts in a test instance.
 
@@ -12,13 +12,13 @@ Extract the archive anywhere and open the `CF-MCP` folder in VS Code. It include
 
 ## Installation for other clients
 
-Use stable Rust and a C toolchain for static zlib. Choose one installation source. Until the first registry release is available, install from GitHub.
+Use stable Rust and a C toolchain for static zlib. Choose one installation source.
 
 ```sh
+# crates.io
+cargo install cf-unwrapper-mcp --version 0.1.0 --locked
 # GitHub
 cargo install --git https://github.com/JohanSWE24/cf-unwrapper-mcp --locked
-# crates.io once 0.1.0 is published
-cargo install cf-unwrapper-mcp --version 0.1.0 --locked
 # Local checkout
 cargo install --path . --locked
 ```
