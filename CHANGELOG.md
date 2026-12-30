@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.2] - 2026-12-30
+
+- Добавлены русская справка и русские варианты команд CLI.
+- Добавлены прямой анализ модулей и форм через tree-sitter-bsl, инструмент analyze_bsl и выбор конкретного метода для Ollama.
+- Пакетный обход каталогов и ZIP с фильтрацией ВФК, отчётом JSONL и отдельной диагностикой через bsl-analyzer-app.
+
 ## [0.1.1] - 2026-12-30
 
 - Add shell commands verify, list, forms, read and search. No arguments starts MCP.

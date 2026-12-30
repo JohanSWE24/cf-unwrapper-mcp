@@ -70,7 +70,7 @@ fn edit_reopen_cleanup() {
             .as_array()
             .unwrap()
             .len(),
-        15
+        16
     );
     let f = fixture();
     let orig = std::fs::read(&f).unwrap();
@@ -341,4 +341,76 @@ fn shell_commands() {
     assert!(String::from_utf8(out.stdout).unwrap().contains("Тест"));
     let bad = run("read", &["NoSuchObject"]);
     assert!(!bad.status.success() && bad.stdout.is_empty());
+}
+
+#[test]
+fn analyze_source_and_mcp() {
+    let tmp = assert_fs::TempDir::new().unwrap();
+    let mut c = Client::new(tmp.path());
+    let report = c.ok("analyze_bsl", json!({"file_path":fixture(),"exports":true}));
+    assert_eq!(report["modules"][0]["methods"][0]["name"], "Тест");
+    assert_eq!(
+        c.call("analyze_bsl", json!({"file_path":"relative.epf"}))["status"],
+        "error"
+    );
+    let file = tmp.path().join("Модуль.bsl");
+    std::fs::write(&file,"// Процедура Ложная()\nПроцедура Настоящая(Знач А,\n Б = 0) Экспорт\n С = \"Функция Ложная()\";\nКонецПроцедуры\nFunction Test()\n Return 1;\nEndFunction").unwrap();
+    let report = c.ok("analyze_bsl", json!({"file_path":file}));
+    assert_eq!(report["matched"], 2);
+    let method = &report["modules"][0]["methods"][0];
+    assert_eq!(method["line"], 2);
+    assert_eq!(method["parameters"], json!(["А", "Б"]));
+    assert_eq!(method["export"], true);
+    assert_eq!(
+        c.ok("analyze_bsl", json!({"file_path":file,"name":"НАСТОЯЩ"}))["matched"],
+        1
+    );
+    std::fs::write(&file, "Процедура Ошибка(\n").unwrap();
+    assert!(
+        c.ok("analyze_bsl", json!({"file_path":file}))["parse_errors"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+}
+#[test]
+fn batch_zip_filter_and_errors() {
+    let tmp = assert_fs::TempDir::new().unwrap();
+    let root = tmp.path();
+    let mut z = zip::ZipWriter::new(std::fs::File::create(root.join("пример.zip")).unwrap());
+    for name in [
+        "Клиент/ВнешниеФункции_Клиент.epf",
+        "Архив/Робот.epf",
+        "Служебное.epf",
+    ] {
+        z.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        z.write_all(&std::fs::read(fixture()).unwrap()).unwrap();
+    }
+    z.finish().unwrap();
+    std::fs::write(root.join("settings.zip"), "bad").unwrap();
+    std::fs::write(root.join("Робот.epf"), "bad").unwrap();
+    let out = root.join("report.jsonl");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
+            .arg("пакет")
+            .arg(root)
+            .args(["--vfk", "--name", "тест", "-o"])
+            .arg(&out)
+            .output()
+            .unwrap()
+    };
+    assert!(!run().status.success());
+    let data = std::fs::read_to_string(&out).unwrap();
+    let rows: Vec<Value> = data
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 2);
+    assert!(rows
+        .iter()
+        .any(|r| r["matched"] == 1 && r["archive"].is_string()));
+    assert!(rows.iter().any(|r| r["error"].is_string()));
+    assert!(!run().status.success());
+    assert_eq!(data, std::fs::read_to_string(out).unwrap());
 }

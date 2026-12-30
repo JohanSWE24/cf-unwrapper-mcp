@@ -19,6 +19,7 @@ docs/comparison-v8unpack.md
 docs/examples/stdio.md
 docs/onec_dtools-MIT.txt
 docs/tools.md
+docs/tree-sitter-bsl-MIT.txt
 docs/verification.md
 examples/basic_usage.md
 examples/fixture.rs
@@ -31,6 +32,8 @@ examples/vscode/START.md
 examples/vscode/Test-Ollama.ps1
 examples/vscode/continue-ollama.yaml
 scripts/prepare-crate.sh
+src/batch.rs
+src/bsl.rs
 src/cli.rs
 src/error.rs
 src/lib.rs

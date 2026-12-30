@@ -1,3 +1,16 @@
+# Проверка версии 0.1.2
+
+Локальные тесты охватывают CLI, русские команды, фильтры, JSONL, ZIP, отказ перезаписи, ошибки входных данных и MCP через stdio. Для проверки внешнего анализатора использован bsl-analyzer-app 0.4.11 на Linux и тестовый Module.epf. Встроенный анализатор протестирован на 25 файлах EPF, включая копии. Разбор отдельных конструкций может быть неполным. Проверяйте parse_errors и skipped.
+
+Пример проверки с чистой сборкой
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-features
+cargo run --locked -- анализ tests/fixtures/Module.epf --name Тест
+```
+
 # Проверка версии 0.1.0
 
 На Linux x86_64 с Rust stable выполнены cargo fmt --check, cargo clippy --locked --all-targets -- -D warnings и cargo test --locked --all-features. Пройдены 2 модульных и 5 интеграционных тестов. MCP-клиент из tests/integration.rs запускает реальный сервер по stdio. Проверены открытие и повторная сборка небольших CF, CFE, EPF, асинхронный экспорт, очистка, отказ перезаписи, чтение добавленного XML формы, поиск, сравнение и обработка неверных путей.

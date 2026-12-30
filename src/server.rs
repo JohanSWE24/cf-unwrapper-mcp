@@ -12,6 +12,16 @@ use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AnalyzeArgs {
+    pub file_path: PathBuf,
+    pub name: Option<String>,
+    pub exports: Option<bool>,
+    pub modules_only: Option<bool>,
+    pub source: Option<bool>,
+}
+
 /// MCP server with a private session registry and a bounded blocking worker pool.
 #[derive(Clone)]
 pub struct Server {
@@ -123,7 +133,7 @@ impl Server {
     }
     /// Unpack a trusted file. Check format: raw uses objects.Raw from list_objects, XML uses Designer paths.
     #[tool(
-        description = "Unpack a trusted file. Check format: raw uses objects.Raw from list_objects, XML uses Designer paths"
+        description = "Распаковать файл. В формате raw используйте objects.Raw, в XML пути Designer"
     )]
     async fn unpack(
         &self,
@@ -134,7 +144,7 @@ impl Server {
         ))
     }
     /// Queue an export and return a job ID.
-    #[tool(description = "Queue an export and return a job ID")]
+    #[tool(description = "Поставить распаковку в очередь и получить идентификатор")]
     async fn unpack_async(
         &self,
         Parameters(a): Parameters<UnpackAsyncArgs>,
@@ -142,7 +152,7 @@ impl Server {
         Ok(response(self.queue(a.file_path).await))
     }
     /// Poll an export job.
-    #[tool(description = "Poll an export job")]
+    #[tool(description = "Проверить состояние распаковки")]
     async fn job_status(
         &self,
         Parameters(a): Parameters<JobStatusArgs>,
@@ -150,7 +160,7 @@ impl Server {
         Ok(response(self.state.status(&a.job_id)))
     }
     /// List Designer objects or raw module paths for read_module.
-    #[tool(description = "List Designer objects or raw module paths for read_module")]
+    #[tool(description = "Получить объекты Designer или пути записей RAW")]
     async fn list_objects(
         &self,
         Parameters(a): Parameters<ListObjectsArgs>,
@@ -158,7 +168,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::list_objects(s, a)).await))
     }
     /// Read an object descriptor as XML.
-    #[tool(description = "Read an object descriptor as XML")]
+    #[tool(description = "Прочитать XML объекта")]
     async fn get_metadata(
         &self,
         Parameters(a): Parameters<GetMetadataArgs>,
@@ -166,9 +176,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::get_metadata(s, a)).await))
     }
     /// Read BSL. Use an object, Object/Forms/Name, or exact objects.Raw key. Optional inclusive line pairs.
-    #[tool(
-        description = "Read BSL. Use an object, Object/Forms/Name, or exact objects.Raw key. Optional inclusive line pairs"
-    )]
+    #[tool(description = "Прочитать BSL объекта, формы Объект/Forms/Имя или записи objects.Raw")]
     async fn read_module(
         &self,
         Parameters(a): Parameters<ReadModuleArgs>,
@@ -176,7 +184,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::read_module(s, a)).await))
     }
     /// Replace a BSL module or create ObjectModule.
-    #[tool(description = "Replace a BSL module or create ObjectModule")]
+    #[tool(description = "Заменить модуль BSL или создать ObjectModule")]
     async fn write_module(
         &self,
         Parameters(a): Parameters<WriteModuleArgs>,
@@ -184,7 +192,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::write_module(s, a)).await))
     }
     /// List form descriptors.
-    #[tool(description = "List form descriptors")]
+    #[tool(description = "Получить список форм")]
     async fn list_forms(
         &self,
         Parameters(a): Parameters<ListFormsArgs>,
@@ -192,7 +200,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::list_forms(s, a)).await))
     }
     /// Read managed form XML or get binary form information.
-    #[tool(description = "Read managed form XML or get binary form information")]
+    #[tool(description = "Прочитать XML формы или сведения о двоичной форме")]
     async fn read_form(
         &self,
         Parameters(a): Parameters<ReadFormArgs>,
@@ -200,7 +208,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::read_form(s, a)).await))
     }
     /// Find literal text in BSL and XML.
-    #[tool(description = "Find literal text in BSL and XML")]
+    #[tool(description = "Найти текст в BSL и XML текущей сессии")]
     async fn search(
         &self,
         Parameters(a): Parameters<SearchArgs>,
@@ -208,7 +216,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::search(s, a)).await))
     }
     /// Compare files, optionally with unified text patches.
-    #[tool(description = "Compare files, optionally with unified text patches")]
+    #[tool(description = "Сравнить файлы двух сессий")]
     async fn diff(
         &self,
         Parameters(a): Parameters<DiffArgs>,
@@ -216,7 +224,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::diff(s, a)).await))
     }
     /// Build and verify a new file without overwriting.
-    #[tool(description = "Build and verify a new file without overwriting")]
+    #[tool(description = "Собрать и проверить новый файл без перезаписи")]
     async fn repack(
         &self,
         Parameters(a): Parameters<RepackArgs>,
@@ -224,7 +232,7 @@ impl Server {
         Ok(response(self.run(move |s| tools::repack(s, a)).await))
     }
     /// Delete a session or explicitly all sessions.
-    #[tool(description = "Delete a session or explicitly all sessions")]
+    #[tool(description = "Удалить указанную сессию или все сессии")]
     async fn cleanup(
         &self,
         Parameters(a): Parameters<CleanupArgs>,
@@ -232,15 +240,41 @@ impl Server {
         Ok(response(self.run(move |s| tools::cleanup(s, a)).await))
     }
     /// Inspect a file or session.
-    #[tool(description = "Inspect a file or session")]
+    #[tool(description = "Получить сведения о файле или сессии")]
     async fn info(
         &self,
         Parameters(a): Parameters<InfoArgs>,
     ) -> std::result::Result<CallToolResult, rmcp::ErrorData> {
         Ok(response(self.run(move |s| tools::info(s, a)).await))
     }
+    #[tool(
+        description = "Проанализировать BSL исходного файла EPF, CF, CFE или BSL по абсолютному пути. name фильтрует имена методов, exports оставляет экспортные, modules_only возвращает список модулей, source с name включает текст методов"
+    )]
+    async fn analyze_bsl(
+        &self,
+        Parameters(a): Parameters<AnalyzeArgs>,
+    ) -> std::result::Result<CallToolResult, rmcp::ErrorData> {
+        Ok(response(
+            self.run(move |_| {
+                if !a.file_path.is_absolute() {
+                    return Err(bad("Укажите абсолютный путь"));
+                }
+                let data = crate::bsl::load(&a.file_path)
+                    .map_err(|e| crate::error::Error::Invalid(e.to_string()))?;
+                let options = crate::bsl::Options {
+                    name: a.name,
+                    exports: a.exports.unwrap_or(false),
+                    modules_only: a.modules_only.unwrap_or(false),
+                    source: a.source.unwrap_or(false),
+                };
+                crate::bsl::analyze(&a.file_path, &data, &options, None)
+                    .map_err(|e| crate::error::Error::Invalid(e.to_string()))
+            })
+            .await,
+        ))
+    }
     /// Parse the container and metadata.
-    #[tool(description = "Parse the container and metadata")]
+    #[tool(description = "Проверить контейнер и метаданные")]
     async fn verify(
         &self,
         Parameters(a): Parameters<VerifyArgs>,

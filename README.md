@@ -2,33 +2,78 @@
 
 [English](README.en.md) · [Инструменты](docs/tools.md) · [Пример](examples/basic_usage.md) · [Архитектура](docs/architecture.md)
 
-[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp.svg)](https://crates.io/crates/cf-unwrapper-mcp)
+[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp.svg?label=crates.io&cacheSeconds=300)](https://crates.io/crates/cf-unwrapper-mcp)
+[![GitHub](https://img.shields.io/github/v/release/JohanSWE24/cf-unwrapper-mcp?label=GitHub&cacheSeconds=300)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest)
+[![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions)
-![Stars](https://img.shields.io/github/stars/JohanSWE24/cf-unwrapper-mcp)
+[![MCP](https://img.shields.io/badge/MCP-16_tools-blue)](docs/tools.md)
 
-CLI и локальный MCP-сервер на Rust для чтения и правки модулей 1С. Работает без установки платформы 1С и подключения к информационной базе. Клиент запускает отдельный процесс через stdio. Сервер работает с копией и сохраняет результат только по новому пути.
+CLI и MCP-сервер для работы с кодом 1С на Rust. Анализирует открытые модули, находит процедуры и функции, обрабатывает каталоги и ZIP. Через MCP можно править копию и собирать новый контейнер. Для встроенного анализа не нужны платформа 1С, редактор или модель.
 
+## Быстрый старт
 
-Для CF, CFE и EPF движок создаёт Designer XML, BSL и файлы ресурсов. Для ERF доступен экспериментальный режим записей контейнера. Используйте доверенные копии. Проверяйте результат в тестовой базе перед эксплуатацией.
-
-## CLI · PowerShell и Bash
-
-Без аргументов запускается MCP через stdio. Команды CLI работают без редактора и модели, читают доверенную копию файла и удаляют временную сессию при выходе. Подставьте путь к файлу и имя объекта из list. В PowerShell из папки сборки используйте `.\cf-unwrapper-mcp.exe` вместо имени команды.
-
-```sh
-cf-unwrapper-mcp verify Module.epf
-cf-unwrapper-mcp list Module.epf
-cf-unwrapper-mcp forms Module.epf Demo
-cf-unwrapper-mcp search Module.epf "Тест"
-cf-unwrapper-mcp read Module.epf Demo
+```powershell
+cargo install cf-unwrapper-mcp --locked
+cf-unwrapper-mcp --version
+cf-unwrapper-mcp --help
 ```
 
-Команда read выводит BSL в UTF-8. Остальные команды выводят JSON. При ошибке код выхода ненулевой. Для формы передайте ИмяОбъекта/Forms/ИмяФормы, в режиме raw используйте ключ из objects.Raw. Для поиска с учётом регистра добавьте --case-sensitive.
+[Сборки Windows x64](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama и Continue](examples/vscode/START.md). Без установки через Cargo откройте папку CF-MCP и используйте `.\cf-unwrapper-mcp.exe`. Без аргументов программа запускает сервер MCP через stdio.
 
-## VS Code · Windows x64
+## Анализ BSL с версии 0.1.2
 
-[Сборки GitHub](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases) · [Ollama и Continue](examples/vscode/START.md). Для CLI и скрипта проверки нужна версия 0.1.1 или новее. Откройте распакованную папку CF-MCP в VS Code.
+Один файл можно проверить прямо в PowerShell. Замените путь и часть имени процедуры. Для Windows PowerShell задайте UTF-8 перед чтением JSON.
+
+```powershell
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$file = 'C:\Test\Demo.epf'
+$r = cf-unwrapper-mcp анализ $file --name 'ПослеФормирования' | ConvertFrom-Json
+$r | Select-Object module_count, matched, parse_errors, skipped
+$r.modules | ForEach-Object { $_.module; $_.methods | Format-Table kind, name, line, end_line, export }
+```
+
+| Русская команда | Английская команда | Что делает |
+|---|---|---|
+| проверить | verify | Проверяет структуру контейнера |
+| список | list | Показывает объекты Designer или записи RAW |
+| формы | forms | Перечисляет формы объекта Designer |
+| читать | read | Выводит BSL объекта, формы или записи RAW |
+| поиск | search | Ищет текст в выгрузке с учётом её ограничений |
+| анализ | analyze | Разбирает объявления BSL напрямую из исходного файла |
+| пакет | batch | Обходит каталог и ZIP, выдаёт JSONL |
+
+`анализ` читает EPF, CF, CFE и отдельные BSL в UTF-8. Модули форм извлекаются напрямую по метаданным даже при сбое XML. Ключ `--modules-only` показывает перечень модулей, `--exports` оставляет экспортные методы. Фильтр `--name` ищет часть имени без учёта регистра. Добавьте `--source` вместе с именем, чтобы получить текст совпавших методов. Без него исходный код в отчёт не включается.
+
+Встроенный анализатор использует [tree-sitter-bsl](https://github.com/alkoleft/tree-sitter-bsl). Номера строк начинаются с 1. Поле `matched` считает объявления, включая одноимённые в разных модулях. При фильтрации `module_count` показывает общее число прочитанных модулей. Проверьте `skipped` и `parse_errors` перед выводом об отсутствии метода. Ошибки разбора могут быть вызваны особенностями грамматики. В каждом модуле возвращаются первые 50 позиций ошибок. Список объявлений не подтверждает вызов метода при исполнении.
+
+## Массовая проверка
+
+```powershell
+cf-unwrapper-mcp пакет 'D:\Клиенты' --vfk --name 'ПослеФормирования' --jobs 2 -o 'D:\Отчёт.jsonl'
+Get-Content 'D:\Отчёт.jsonl' -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } |
+  Where-Object { $_.matched -gt 0 -or $_.error } |
+  Select-Object archive, path, matched, parse_errors, error
+```
+
+Укажите новый путь для отчёта. Каждый файл даёт отдельную строку JSON. Для ZIP сохраняются путь к архиву и имя записи. Отчёт пишется по мере обработки. Ошибка файла фиксируется в поле `error`, остальные задания продолжаются, итоговый код выхода будет ненулевым. Сводка и прогресс по файлам и архивам идут в stderr.
+
+- Без `--vfk` проверяются все поддерживаемые файлы. С ним отбираются имена, содержащие ВнешниеФункции_Клиент, ВФК или Робот. Пробелы, регистр и подчёркивания игнорируются.
+- Каталоги «Архив», ссылки при обходе и settings.zip пропускаются. ZIP читается в памяти без извлечения на диск. Вложенные архивы и RAR не разбираются. Копии по разным путям учитываются отдельно.
+- Лимит одного входного файла или записи составляет 512 МиБ, сумма выбранных записей ZIP ограничена 4 ГиБ. Доступно 1–16 потоков, по умолчанию 2. Для крупных конфигураций начните с одного. Используйте доверенные файлы.
+
+## Расширенная диагностика BSL Analyzer
+
+Для дополнительной проверки скачайте [bsl-analyzer-app версии 0.4.11](https://github.com/itrous/bsl-analyzer/releases/tag/v0.4.11) под свою ОС. Исполняемый файл устанавливается отдельно. Передавайте путь к доверенному приложению только через CLI.
+
+```powershell
+$analyzer = 'C:\Tools\bsl-analyzer-app-windows-amd64.exe'
+$r = cf-unwrapper-mcp анализ $file --analyzer $analyzer | ConvertFrom-Json
+$r.analyzer
+$r.modules | ForEach-Object { $_.diagnostics }
+```
+
+Ключ `--analyzer` доступен и в команде `пакет`. Для каждого файла утилита сохраняет открытые модули во временный каталог, запускает анализатор с форматом JSONL и удаляет каталог после завершения. Диагностика относится ко всем извлечённым модулям, координаты анализатора начинаются с 0. Контекст полной информационной базы отсутствует. Для большого каталога сначала отберите кандидатов встроенным анализатором.
+
 
 ## Установка для других клиентов
 
@@ -77,6 +122,7 @@ cargo install --path . --locked
 
 | Tool | Назначение | Пример arguments |
 |---|---|---|
+| [analyze_bsl](docs/tools.md#analyze_bsl) | Разобрать исходный файл без unpack | `{"file_path":"/work/Demo.epf","name":"Тест"}` |
 | [unpack](docs/tools.md#unpack) | Распаковать в новую сессию | `{"file_path":"/work/Demo.epf"}` |
 | [unpack_async](docs/tools.md#unpack_async) | Поставить распаковку в очередь | `{"file_path":"/work/Demo.epf"}` |
 | [job_status](docs/tools.md#job_status) | Проверить состояние задания | `{"job_id":"0253d846-f65a-475c-acfe-da1f01cb606c"}` |

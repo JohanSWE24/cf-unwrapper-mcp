@@ -2,6 +2,16 @@
 
 [crates.io](https://crates.io/crates/cf-unwrapper-mcp) · [Русский](README.md) · [Schemas and examples](docs/tools.md) · [Architecture](docs/architecture.md)
 
+[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp.svg?label=crates.io&cacheSeconds=300)](https://crates.io/crates/cf-unwrapper-mcp)
+[![GitHub](https://img.shields.io/github/v/release/JohanSWE24/cf-unwrapper-mcp?label=GitHub&cacheSeconds=300)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest)
+[![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-16_tools-blue)](docs/tools.md)
+
+## BSL analysis and batch mode · 0.1.2
+
+Run `cf-unwrapper-mcp analyze Module.epf --name Test` or `cf-unwrapper-mcp batch ./clients --jobs 2 -o report.jsonl`. EPF, CF, CFE and UTF-8 BSL are supported. Batch mode also reads ZIP entries without extracting them. Use --exports, --modules-only or --name with --source. Check skipped entries and parser errors before interpreting missing matches. Reports use one-based source lines. For optional zero-based diagnostics pass --analyzer with a trusted path to [bsl-analyzer-app](https://github.com/itrous/bsl-analyzer/releases/tag/v0.4.11). This CLI-only extension runs on temporary copies. See [the Russian guide](README.md) for limits.
+
 A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.1 includes form module support and [Ollama examples](examples/vscode/START.md). Use trusted copies and validate rebuilt artifacts in a test instance.
 
 ## CLI · PowerShell and Bash
@@ -45,6 +55,7 @@ Unpack a trusted file. Pass the returned dir_path to list_objects and use its ob
 
 | Tool | Purpose | Example arguments |
 |---|---|---|
+| [analyze_bsl](docs/tools.md#analyze_bsl) | Parse declarations in the original file | `{"file_path":"/work/Demo.epf"}` |
 | [unpack](docs/tools.md#unpack) | Export a trusted 1C file to Designer XML | `{"file_path":"/work/Demo.epf"}` |
 | [unpack_async](docs/tools.md#unpack_async) | Queue an export and return a job ID | `{"file_path":"/work/Demo.epf"}` |
 | [job_status](docs/tools.md#job_status) | Poll an export job | `{"job_id":"0253d846-f65a-475c-acfe-da1f01cb606c"}` |
