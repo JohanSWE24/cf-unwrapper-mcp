@@ -7,11 +7,17 @@
 [![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions)
 ![Stars](https://img.shields.io/github/stars/JohanSWE24/cf-unwrapper-mcp)
 
-Локальный MCP-сервер на Rust для чтения и правки модулей 1С. Не использует платформу 1С, информационную базу или Python. Клиент запускает отдельный процесс через stdio. Сервер работает с копией и сохраняет результат только по новому пути.
+Локальный MCP-сервер на Rust для чтения и правки модулей 1С. Работает без установки платформы 1С и подключения к информационной базе. Клиент запускает отдельный процесс через stdio. Сервер работает с копией и сохраняет результат только по новому пути.
 
 **0.1.0 · предварительная версия.** Для CF, CFE и EPF движок создаёт Designer XML, BSL и файлы ресурсов. Для ERF доступен экспериментальный режим записей контейнера. Используйте доверенные копии. Проверяйте результат в тестовой базе перед эксплуатацией.
 
-## Первый запуск
+## VS Code · Windows x64
+
+**[Скачать готовую папку CF-MCP (ZIP, 6,4 МБ)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/download/preview-0.1.0/cf-unwrapper-mcp-0.1.0-vscode-win64.zip)** · [Инструкция](examples/vscode/START.md)
+
+Распакуйте архив в удобное место и откройте папку `CF-MCP` в VS Code через **Файл → Открыть папку**. Внутри уже есть сервер, конфигурация `.vscode/mcp.json` и тестовая обработка `Module.epf`. Для проверки откройте `START.md`.
+
+## Установка для других клиентов
 
 Распакуйте готовый Windows-архив в `C:\Tools\cf-unwrapper-mcp`. Проверьте запуск в PowerShell.
 
@@ -96,5 +102,3 @@ rmcp разбирает запросы. Tokio допускает две блок
 ## Авторы и лицензия
 
 Участники cf-unwrapper-mcp · [MIT](LICENSE). Спасибо [RunetX](https://github.com/RunetX/cf-unwrapper) за ядро и [sergeyfedyakov](https://github.com/sergeyfedyakov/v8unpack-mcp) за пример MCP-интерфейса. [Разработка](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [Изменения](CHANGELOG.md).
-
-[Переносимая папка VS Code для Windows](examples/vscode/START.md) — скопируйте EXE и Module.epf в examples/vscode и откройте эту папку в редакторе. Контрольная сумма поставляется в бинарном архиве.

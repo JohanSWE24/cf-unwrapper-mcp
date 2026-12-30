@@ -2,7 +2,7 @@
 
 | Свойство | [v8unpack-mcp](https://github.com/sergeyfedyakov/v8unpack-mcp) | cf-unwrapper-mcp 0.1.0 |
 |---|---|---|
-| Ядро | Python v8unpack | Rust cf-unwrapper с зависимостью от zlib |
+| Ядро | v8unpack | Rust cf-unwrapper с зависимостью от zlib |
 | Объекты | Описания JSON | Designer XML для CF, CFE и EPF |
 | Фоновые задачи | unpack_async и repack_async | unpack_async, состояние в state |
 | Внешний отчёт | Заявлена работа с ERF | Только экспериментальный доступ к записям |

@@ -2,9 +2,15 @@
 
 [Русский](README.md) · [Schemas and examples](docs/tools.md) · [Architecture](docs/architecture.md)
 
-A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform, database or Python runtime required. Version 0.1.0 is a preview. Use trusted copies and validate rebuilt artifacts in a test instance.
+A local Rust stdio MCP server for inspecting 1C files, editing BSL and rebuilding to a new file. No 1C platform or database required. Version 0.1.0 is a preview. Use trusted copies and validate rebuilt artifacts in a test instance.
 
-## Installation
+## VS Code · Windows x64
+
+**[Download the portable workspace (ZIP, 6.4 MiB)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/download/preview-0.1.0/cf-unwrapper-mcp-0.1.0-vscode-win64.zip)**
+
+Extract the archive anywhere and open the `CF-MCP` folder in VS Code. It includes the server, `.vscode/mcp.json`, a sample `Module.epf` and a quick check in `START.md`.
+
+## Installation for other clients
 
 Extract the Windows archive to C:\Tools\cf-unwrapper-mcp or build with Git, stable Rust and a C toolchain for the engine's static zlib dependency.
 
