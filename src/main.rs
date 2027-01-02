@@ -1,10 +1,12 @@
+use cf_unwrapper_mcp::cli::Command;
 use clap::Parser;
 use rmcp::{transport::stdio, ServiceExt};
+use std::io::{self, IsTerminal};
 
 #[derive(Parser)]
 #[command(
     version,
-    about = "Анализ BSL и работа с файлами 1С. Без аргументов запускается MCP-сервер через stdio.",
+    about = "Анализ BSL и работа с файлами 1С. В терминале откроется диалог. Для редактора используйте mcp.",
     after_help = "Открывайте только доверенные файлы. Переменные среды — CF_UNWRAPPER_MCP_TEMP_DIR, CF_UNWRAPPER_MCP_MAX_AGE_HOURS, RUST_LOG"
 )]
 struct Cli {
@@ -41,8 +43,17 @@ async fn main() -> anyhow::Result<()> {
         }
         e.exit()
     });
-    if let Some(cmd) = cli.command {
-        return cmd.run();
+    match cli.command {
+        None if io::stdin().is_terminal() && io::stdout().is_terminal() => {
+            return Command::Shell {
+                file: None,
+                model: None,
+            }
+            .run()
+            .await
+        }
+        None | Some(Command::Mcp) => {}
+        Some(cmd) => return cmd.run().await,
     }
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())

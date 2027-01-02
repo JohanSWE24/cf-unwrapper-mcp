@@ -1,8 +1,8 @@
 [package]
 name = "cf-unwrapper-mcp"
-version = "0.1.3"
+version = "0.2.0"
 edition = "2021"
-description = "CLI и MCP-сервер для 1С. Анализ модулей BSL, поиск по каталогам и ZIP, распаковка и сборка EPF, CF и CFE."
+description = "Анализ файлов 1С и кода BSL в терминале, чат с локальной Ollama и MCP-сервер для редакторов."
 license = "MIT"
 repository = "https://github.com/JohanSWE24/cf-unwrapper-mcp"
 documentation = "https://github.com/JohanSWE24/cf-unwrapper-mcp/blob/main/docs/tools.md"
@@ -11,6 +11,11 @@ categories = ["command-line-utilities", "development-tools"]
 readme = "README.md"
 
 [dependencies]
+ratatui = { version = "0.30", default-features = false, features = ["crossterm", "unstable-rendered-line-info"] }
+rig-core = { version = "0.48", default-features = false }
+rig-reqwest = { version = "0.48", default-features = false }
+reqwest = {version = "0.13", default-features = false, features = ["json"]}
+unicode-width = "0.2"
 tree-sitter = "0.25"
 tree-sitter-bsl = "=0.1.7"
 zip = { version = "4", default-features = false, features = ["deflate"] }

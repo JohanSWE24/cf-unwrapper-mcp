@@ -6,7 +6,7 @@ Examples show request parameters and structured results. Replace paths with valu
 
 ## analyze_bsl
 
-С версии 0.1.2 инструмент читает оригинал без сессии и без запуска внешнего процесса. Обязателен абсолютный путь file_path к EPF, CF, CFE или BSL. Необязательные поля name (подстрока имени), exports (только экспортные), modules_only (без методов), source (код методов при непустом name). Логические флаги по умолчанию выключены. modules_only несовместим с фильтрами.
+Инструмент читает оригинал без сессии и без запуска внешнего процесса. Обязателен абсолютный путь file_path к EPF, CF, CFE или BSL. Необязательные поля name (подстрока имени), exports (только экспортные), modules_only (без методов), source (код методов при непустом name). Логические флаги по умолчанию выключены. modules_only несовместим с фильтрами.
 
 ```json
 {"name":"analyze_bsl","arguments":{"file_path":"/work/Module.epf","name":"Тест","exports":true}}
@@ -14,7 +14,7 @@ Examples show request parameters and structured results. Replace paths with valu
 
 Ответ содержит path, module_count, matched, parse_errors, skipped и modules. В modules указаны module, entry, lines и при разборе methods, errors, parse_errors. Для каждого метода возвращаются kind, name, parameters, export, line и end_line. При source=true возвращается также source. Для больших файлов начинайте с modules_only или фильтра имени. Инструмент не видит несохранённых правок MCP.
 
-## 0.1.1
+## Режимы XML и RAW
 
 В ответе unpack поле `format` принимает значения `xml` и `raw`. Для EPF значение `fallback=true` означает, что XML-экспорт оказался неполным. В режиме raw берите object_path из objects.Raw, а module_name для записи из последнего компонента пути (text или module). Доступны только отдельные открытые записи. Метаданные Designer и список форм в raw недоступны.
 

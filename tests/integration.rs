@@ -378,24 +378,20 @@ fn batch_zip_filter_and_errors() {
     let tmp = assert_fs::TempDir::new().unwrap();
     let root = tmp.path();
     let mut z = zip::ZipWriter::new(std::fs::File::create(root.join("пример.zip")).unwrap());
-    for name in [
-        "Клиент/ВнешниеФункции_Клиент.epf",
-        "Архив/Робот.epf",
-        "Служебное.epf",
-    ] {
+    for name in ["Input/Demo.epf", "Архив/DemoBroken.epf", "Служебное.epf"] {
         z.start_file(name, zip::write::SimpleFileOptions::default())
             .unwrap();
         z.write_all(&std::fs::read(fixture()).unwrap()).unwrap();
     }
     z.finish().unwrap();
     std::fs::write(root.join("settings.zip"), "bad").unwrap();
-    std::fs::write(root.join("Робот.epf"), "bad").unwrap();
+    std::fs::write(root.join("DemoBroken.epf"), "bad").unwrap();
     let out = root.join("report.jsonl");
     let run = || {
         Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
             .arg("batch")
             .arg(root)
-            .args(["--vfk", "--name", "тест", "-o"])
+            .args(["--include", "demo", "--name", "тест", "-o"])
             .arg(&out)
             .output()
             .unwrap()
@@ -429,7 +425,7 @@ fn cli_uses_ascii_commands_and_russian_descriptions() {
     assert!(text.contains("Команды"));
     assert!(text.contains("Показать справку"));
     for command in [
-        "verify", "list", "forms", "read", "search", "analyze", "batch",
+        "verify", "list", "forms", "read", "search", "analyze", "batch", "shell", "ask", "mcp",
     ] {
         assert!(text
             .lines()
@@ -461,4 +457,27 @@ fn cli_uses_ascii_commands_and_russian_descriptions() {
         serde_json::from_slice::<Value>(&out.stdout).unwrap()["matched"],
         1
     );
+}
+
+#[test]
+fn shell_needs_a_terminal_and_ask_requires_one_method() {
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_cf-unwrapper-mcp"))
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let out = run(&["shell"]);
+    assert!(!out.status.success() && out.stdout.is_empty());
+    let out = run(&["ask", "Explain", "--file", "tests/fixtures/Module.epf"]);
+    assert!(!out.status.success());
+    let out = run(&[
+        "ask",
+        "Explain",
+        "--file",
+        "tests/fixtures/Module.epf",
+        "--method",
+        "Unknown",
+    ]);
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Уточните имя"));
 }

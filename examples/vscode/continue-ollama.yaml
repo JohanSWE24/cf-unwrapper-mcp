@@ -13,4 +13,4 @@ models:
 mcpServers:
   - name: cf-unwrapper
     command: 'C:\Tools\CF-MCP\cf-unwrapper-mcp.exe'
-    args: []
+    args: ["mcp"]

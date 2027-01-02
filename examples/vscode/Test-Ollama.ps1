@@ -13,6 +13,7 @@ if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Нет серв�
 if ($Model -notmatch '^[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+)?$' -or $Model -match 'cloud') { throw 'Укажите локальную модель Ollama' }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $exe
+$psi.Arguments = 'mcp'
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardOutput = $true
@@ -42,7 +43,7 @@ function Invoke-LocalTool($name,$arguments) {
 }
 $dir = $null
 try {
-    $null = Invoke-LocalRpc 'initialize' @{protocolVersion='2025-06-18';capabilities=@{};clientInfo=@{name='CF-Local';version='0.1.3'}}
+    $null = Invoke-LocalRpc 'initialize' @{protocolVersion='2025-06-18';capabilities=@{};clientInfo=@{name='CF-Local';version='0.2.0'}}
     Invoke-LocalRpc 'notifications/initialized' @{} -Notice
     $tools = Invoke-LocalRpc 'tools/list' @{}
     Write-Host "MCP — $($tools.tools.Count) инструментов"

@@ -3,7 +3,7 @@
     "cf-unwrapper": {
       "type": "stdio",
       "command": "${workspaceFolder}/cf-unwrapper-mcp.exe",
-      "args": []
+      "args": ["mcp"]
     }
   }
 }

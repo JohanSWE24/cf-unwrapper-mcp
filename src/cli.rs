@@ -28,6 +28,30 @@ impl Filter {
 }
 #[derive(Subcommand)]
 pub enum Command {
+    /// Открыть интерактивный терминал с поддержкой Ollama
+    Shell {
+        /// Файл 1С или BSL
+        file: Option<PathBuf>,
+        /// Установленная модель Ollama
+        #[arg(long)]
+        model: Option<String>,
+    },
+    /// Задать вопрос локальной модели, при необходимости приложить один метод
+    Ask {
+        /// Текст вопроса
+        question: String,
+        /// Файл 1С или BSL
+        #[arg(long, requires = "method")]
+        file: Option<PathBuf>,
+        /// Имя процедуры или функции
+        #[arg(long, requires = "file")]
+        method: Option<String>,
+        /// Установленная модель Ollama
+        #[arg(long,default_value=crate::ollama::DEFAULT)]
+        model: String,
+    },
+    /// Запустить MCP-сервер через stdio
+    Mcp,
     /// Проверить структуру контейнера без выполнения кода
     Verify { file: PathBuf },
     /// Показать объекты или пути записей RAW
@@ -74,15 +98,38 @@ pub enum Command {
         /// Новый файл отчёта UTF-8. По умолчанию вывод в терминал
         #[arg(short, long)]
         output: Option<PathBuf>,
-        /// Отбирать по именам ВнешниеФункции_Клиент, ВФК и Робот
+        /// Часть имени файла без учёта регистра. Можно указать несколько раз
         #[arg(long)]
-        vfk: bool,
+        include: Vec<String>,
     },
 }
 impl Command {
-    pub fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> anyhow::Result<()> {
         use Command::*;
         match self {
+            Shell { file, model } => return crate::tui::run(file, model),
+            Ask {
+                question,
+                file,
+                method,
+                model,
+            } => {
+                let code = match (file, method) {
+                    (Some(path), Some(name)) => Some(
+                        crate::tui::inspect(&path, Some(&name))?
+                            .1
+                            .ok_or_else(|| anyhow::anyhow!("Уточните имя. Требуется один метод"))?,
+                    ),
+                    (None, None) => None,
+                    _ => anyhow::bail!("Укажите --file и --method вместе"),
+                };
+                println!(
+                    "{}",
+                    crate::ollama::ask(&model, &question, code.as_deref()).await?
+                );
+                return Ok(());
+            }
+            Mcp => anyhow::bail!("Запустите сервер через точку входа CLI"),
             Analyze {
                 file,
                 filter,
@@ -104,12 +151,12 @@ impl Command {
                 filter,
                 jobs,
                 output,
-                vfk,
+                include,
             } => {
                 return batch::run(
                     &folder,
                     &filter.options(),
-                    vfk,
+                    &include,
                     jobs,
                     output.as_deref(),
                     analyzer.as_deref(),

@@ -15,6 +15,7 @@ README.md
 SECURITY.md
 docs/LICENSE-cf-unwrapper.txt
 docs/architecture.md
+docs/cli.md
 docs/comparison-v8unpack.md
 docs/examples/stdio.md
 docs/onec_dtools-MIT.txt
@@ -28,6 +29,7 @@ examples/mcp_config_examples/continue.yaml
 examples/mcp_config_examples/cursor.json
 examples/mcp_config_examples/vscode.json
 examples/vscode/.vscode/mcp.json
+examples/vscode/PowerShell-Startup.ps1
 examples/vscode/START.md
 examples/vscode/Test-Ollama.ps1
 examples/vscode/continue-ollama.yaml
@@ -38,6 +40,7 @@ src/cli.rs
 src/error.rs
 src/lib.rs
 src/main.rs
+src/ollama.rs
 src/server.rs
 src/session.rs
 src/tools/cleanup.rs
@@ -51,6 +54,7 @@ src/tools/module.rs
 src/tools/repack.rs
 src/tools/search.rs
 src/tools/unpack.rs
+src/tui.rs
 src/util/fs.rs
 src/util/mod.rs
 src/util/path.rs

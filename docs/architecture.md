@@ -1,5 +1,9 @@
 # Архитектура / Architecture
 
+## Запуск
+
+В интерактивном терминале без аргументов открывается Ratatui. Команда `shell` запускает тот же режим явно. Разбор выполняется в пуле блокирующих задач. Через Rig запрос уходит в локальный API Ollama только после ввода вопроса. В режиме `mcp` и при запуске без аргументов через каналы работает только сервер.
+
 
 ## Анализ BSL
 
@@ -23,3 +27,20 @@ XML сохраняет структуру каталогов Designer, отде�
 Each process owns its sessions. Async export returns a UUID immediately. Poll job_status for running, done or failed. At most eight jobs remain pending. The server retains up to 128 job records and may evict a finished record. A completed job can reference a session already removed by cleanup. The process does not persist jobs or provide cancellation.
 
 The adapter loads whole containers and may hold two files in memory for comparison. File text reads have a 16 MiB limit. Thread limits are not memory limits. For large inputs measure peak memory, disk use and elapsed time on representative private copies. Validate logical equality after reopening before comparing timings.
+## Настройки и ограничения
+
+| Переменная | Значение |
+|---|---|
+| CF_UNWRAPPER_MCP_TEMP_DIR | Абсолютный путь к личному временному каталогу. По умолчанию системный temp |
+| CF_UNWRAPPER_MCP_MAX_AGE_HOURS | Целое число часов. При старте удаляются просроченные каталоги с доступной блокировкой. По умолчанию выключено |
+| RUST_LOG | Фильтр tracing, например warn или info. Журнал идёт в stderr |
+
+rmcp разбирает запросы. Tokio допускает две блокирующие операции одновременно. Реестр хранит исходный путь, размер, время и UUID. После завершения процесса временные изменения теряются. При аварии могут остаться файлы. Сохраните результат до cleanup.
+
+- Объекты определяются по структуре XML. Старые формы, защищённые модули и некоторые типы метаданных могут быть недоступны. При пропусках экспорта или отказах импорта пересборка блокируется.
+- Для EPF при ошибках или пропусках XML-экспорта сервер переходит в режим raw. В нём доступны отдельные записи text и module. Список объектов и форм Designer и встроенные в описания форм модули в этом режиме недоступны.
+- В режиме XML для чтения и записи модуля формы указывайте путь ИмяОбработки/Forms/ИмяФормы и module_name равным Module. Для обычной формы read_form возвращает путь и размер Form.bin без XML.
+- Для ERF берите ключ из objects.Raw и указывайте module_name равным text. Поддерживаются открытые UTF-8 записи text. XML форм и объектов ERF недоступен. Настоящие отчёты 1С ещё не проверены.
+- Сборка не гарантирует идентичность байтов и сохранение подписей. verify проверяет разбор, не запускает код и не валидирует синтаксис BSL.
+- Размер одного текста ограничен 16 МиБ. Большие контейнеры читаются в память. Общей квоты распаковки нет. Не открывайте недоверенные данные.
+- [Сравнение с v8unpack-mcp](comparison-v8unpack.md) описывает отличия XML и JSON. Замеров для утверждения о превосходстве скорости пока нет.

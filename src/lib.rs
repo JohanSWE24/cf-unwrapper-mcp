@@ -8,3 +8,5 @@ mod session;
 mod tools;
 mod util;
 pub use server::Server;
+mod ollama;
+mod tui;

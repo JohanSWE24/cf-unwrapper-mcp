@@ -2,7 +2,8 @@
   "servers": {
     "cf-unwrapper": {
       "type": "stdio",
-      "command": "C:\\Tools\\cf-unwrapper-mcp\\cf-unwrapper-mcp.exe"
+      "command": "C:\\Tools\\CF-MCP\\cf-unwrapper-mcp.exe",
+      "args": ["mcp"]
     }
   }
 }

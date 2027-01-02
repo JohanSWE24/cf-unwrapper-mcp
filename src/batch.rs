@@ -12,20 +12,19 @@ use std::{
     thread,
 };
 
-fn selected(path: &Path, vfk: bool) -> bool {
+fn selected(path: &Path, include: &[String]) -> bool {
     if !supported(path) {
         return false;
     }
-    if !vfk {
+    if include.is_empty() {
         return true;
     }
     let s = path
         .file_stem()
         .unwrap_or_default()
         .to_string_lossy()
-        .to_lowercase()
-        .replace([' ', '_'], "");
-    s.contains("внешниефункцииклиент") || s.contains("робот") || s.contains("вфк")
+        .to_lowercase();
+    include.iter().any(|part| s.contains(part))
 }
 fn allowed(path: &Path) -> bool {
     !path
@@ -43,7 +42,7 @@ fn is_zip(p: &Path) -> bool {
 fn scan(
     path: &Path,
     opt: &Options,
-    vfk: bool,
+    include: &[String],
     analyzer: Option<&Path>,
     send: &impl Fn(Value) -> Result<()>,
 ) -> Result<()> {
@@ -61,7 +60,7 @@ fn scan(
             }
         };
         let name = PathBuf::from(item.name().replace('\\', "/"));
-        if item.is_dir() || !allowed(&name) || !selected(&name, vfk) {
+        if item.is_dir() || !allowed(&name) || !selected(&name, include) {
             continue;
         }
         let result = (|| -> Result<Value> {
@@ -88,13 +87,19 @@ fn scan(
 pub(crate) fn run(
     root: &Path,
     opt: &Options,
-    vfk: bool,
+    include: &[String],
     jobs: usize,
     out: Option<&Path>,
     analyzer: Option<&Path>,
 ) -> Result<()> {
     ensure!((1..=16).contains(&jobs), "Число потоков от 1 до 16");
     ensure!(!root.is_symlink(), "Ссылки не поддерживаются");
+    ensure!(
+        include.iter().all(|s| !s.trim().is_empty()),
+        "Укажите непустой фильтр --include"
+    );
+    let patterns: Vec<_> = include.iter().map(|s| s.to_lowercase()).collect();
+    let include = patterns.as_slice();
     let base = root.canonicalize()?;
     let mut paths = Vec::new();
     let mut failures = 0;
@@ -103,7 +108,9 @@ pub(crate) fn run(
         .filter_entry(|e| !e.file_type().is_dir() || allowed(e.path()))
     {
         match e {
-            Ok(e) if e.file_type().is_file() && (is_zip(e.path()) || selected(e.path(), vfk)) => {
+            Ok(e)
+                if e.file_type().is_file() && (is_zip(e.path()) || selected(e.path(), include)) =>
+            {
                 paths.push(e.into_path())
             }
             Err(e) => {
@@ -136,7 +143,7 @@ pub(crate) fn run(
             .map(|_| {
                 s.spawn(|| -> Result<()> {
                     while let Some(p) = paths.get(next.fetch_add(1, Ordering::Relaxed)) {
-                        if let Err(e) = scan(p, opt, vfk, analyzer, &emit) {
+                        if let Err(e) = scan(p, opt, include, analyzer, &emit) {
                             emit(json!({"path":p,"error":e.to_string()}))?;
                         }
                         let n = done.fetch_add(1, Ordering::Relaxed) + 1;
