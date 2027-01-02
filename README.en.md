@@ -1,6 +1,6 @@
 # cf-unwrapper-mcp
 
-[Русский](README.md) · [crates.io](https://crates.io/crates/cf-unwrapper-mcp) · [Windows x64](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest)
+[Русский](README.md) · [Claude Code](docs/claude-code.md) · [Codex](docs/codex.md) · [Ollama](docs/ollama.md) · [crates.io](https://crates.io/crates/cf-unwrapper-mcp) · [Windows x64](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest)
 
 Browse BSL methods in EPF, CF, CFE and UTF-8 BSL files without running 1C. The Windows ZIP includes a sample Module.epf and a VS Code workspace.
 
