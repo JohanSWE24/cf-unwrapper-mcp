@@ -1,8 +1,8 @@
-# cf-unwrapper-mcp
+# cf-unwrapper-mcp — работа с файлами 1С
 
-MCP-сервер и консольная утилита на Rust для работы с файлами 1С без запуска платформы. Находит процедуры и функции BSL, читает модули, сравнивает две версии и собирает изменённую копию.
+MCP-сервер и консольная утилита на Rust работают без запуска платформы 1С. С их помощью можно найти процедуры и функции BSL, прочитать модули, сравнить версии и собрать изменённую копию.
 
-[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp.svg?label=crates.io&cacheSeconds=300&style=flat)](https://crates.io/crates/cf-unwrapper-mcp)
+[![crates.io](https://img.shields.io/crates/v/cf-unwrapper-mcp?label=crates.io&style=flat&cacheSeconds=300)](https://crates.io/crates/cf-unwrapper-mcp)
 [![GitHub](https://img.shields.io/github/v/release/JohanSWE24/cf-unwrapper-mcp?label=GitHub&cacheSeconds=300)](https://github.com/JohanSWE24/cf-unwrapper-mcp/releases/latest)
 [![CI](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JohanSWE24/cf-unwrapper-mcp/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -125,8 +125,8 @@ cargo test --locked --all-features
 cargo run --locked -- analyze tests/fixtures/Module.epf --exports
 ```
 
-[Проверка сборки](docs/verification.md) · [История версий](CHANGELOG.md) · [Разработка](CONTRIBUTING.md) · [Лицензия MIT](LICENSE)
+[Проверка сборки](docs/verification.md)
 
-Ядро [cf-unwrapper](https://github.com/RunetX/cf-unwrapper) · [tree-sitter-bsl](https://github.com/alkoleft/tree-sitter-bsl) · [Ratatui](https://ratatui.rs/) · [Rig](https://rig.rs/)
+## Авторы и лицензия
 
-Структура руководства и подход к работе с сессиями вдохновлены [v8unpack-mcp](https://github.com/sergeyfedyakov/v8unpack-mcp).
+Участники cf-unwrapper-mcp · [MIT](LICENSE). Спасибо [RunetX](https://github.com/RunetX/cf-unwrapper) за ядро и [sergeyfedyakov](https://github.com/sergeyfedyakov/v8unpack-mcp) за пример MCP-интерфейса. [Разработка](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [Изменения](CHANGELOG.md).
